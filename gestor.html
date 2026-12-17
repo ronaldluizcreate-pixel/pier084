@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestor | PIER 084 BAR</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FBF8F3',
+                        'cream-dark': '#F4EFE6',
+                        sage: {
+                            DEFAULT: '#3A5A51',
+                            light: '#4C7267',
+                            dark: '#2A433C',
+                        },
+                        terracotta: {
+                            DEFAULT: '#E67E45',
+                            deep: '#D06830',
+                        },
+                        sunset: {
+                            DEFAULT: '#E67E45',
+                            light: '#F1A361',
+                        },
+                        ink: '#2C3E38',
+                    },
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        editorial: ['"Fraunces"', 'serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FBF8F3;
+            color: #2C3E38;
+            font-family: 'DM Sans', sans-serif;
+        }
+        .tab-btn.active {
+            background-color: #3A5A51;
+            color: #FBF8F3;
+            box-shadow: 0 8px 20px rgba(58, 90, 81, 0.16);
+        }
+        .panel-section {
+            display: none;
+        }
+        .panel-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- ==================== CABEÇALHO DO GESTOR ==================== -->
+    <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-sage/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <img src="Icon.png" alt="PIER 084 BAR" class="h-10 w-auto object-contain" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                <span class="hidden w-10 h-10 rounded-full bg-sunset text-cream font-display font-extrabold text-xs flex items-center justify-center">084</span>
+                <div>
+                    <h1 class="font-display font-extrabold text-lg sm:text-xl text-sage leading-tight">Painel Gestor <span class="text-sunset">Pier 084</span></h1>
+                    <p class="text-xs text-ink/65">Controle de preços, carrossel, cardápio e promoções</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <button type="button" id="btn-export-json" class="px-4 py-2 rounded-full border border-sage/25 bg-white text-sage font-display font-semibold text-xs sm:text-sm hover:bg-sage hover:text-cream transition-colors">
+                    Exportar JSON
+                </button>
+                <label class="px-4 py-2 rounded-full border border-sage/25 bg-white text-sage font-display font-semibold text-xs sm:text-sm hover:bg-sage hover:text-cream transition-colors cursor-pointer">
+                    Importar JSON
+                    <input type="file" id="input-import-json" accept="application/json" class="hidden">
+                </label>
+                <button type="button" id="btn-save-all" class="px-5 py-2.5 rounded-full bg-sunset text-cream font-display font-bold text-xs sm:text-sm shadow-md shadow-sunset/25 hover:bg-terracotta-deep transition-all">
+                    Salvar Alterações
+                </button>
+                <a href="index.html" target="_blank" class="px-4 py-2 rounded-full bg-sage text-cream font-display font-semibold text-xs sm:text-sm hover:bg-sage-dark transition-colors">
+                    Ver Site ↗
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-5 py-3.5 rounded-2xl bg-sage text-cream font-display font-semibold text-sm shadow-2xl border border-cream/10"></div>
+
+    <!-- ==================== CONTEÚDO PRINCIPAL ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <!-- Navegação por Abas -->
+        <div class="flex flex-wrap items-center gap-2 mb-8">
+            <button type="button" class="tab-btn active px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="precos">
+                💰 Preços &amp; WhatsApp
+            </button>
+            <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="carrossel">
+                🖼️ Carrossel Paisagem
+            </button>
+            <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="cardapio">
+                🍸 Cardápio de Drinks
+            </button>
+            <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="promocao">
+                🎉 Faixa de Promoção
+            </button>
+        </div>
+
+        <!-- ========== ABA 1: PREÇOS & WHATSAPP ========== -->
+        <section id="tab-precos" class="panel-section active bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="mb-6">
+                <h2 class="font-display font-extrabold text-2xl text-sage">Configurações de Preços e Orçamento</h2>
+                <p class="text-sm text-ink/70 mt-1">Esses valores alimentam automaticamente a calculadora de orçamento do site.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">WhatsApp (com DDI e DDD)</label>
+                    <input type="text" id="cfg-whatsapp" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <span class="text-[11px] text-ink/55">Ex: 5584999999999</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Insumo Base / Drink / Pessoa / Hora (R$)</label>
+                    <input type="number" step="0.05" id="cfg-insumo" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Frutas, Gelo &amp; Descartáveis / Pessoa (R$)</label>
+                    <input type="number" step="0.10" id="cfg-frutas" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Copo de Plástico 450ml / Pessoa (R$)</label>
+                    <input type="number" step="0.10" id="cfg-copo-plastico" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Hora do Barman (R$)</label>
+                    <input type="number" step="1" id="cfg-barman-hora" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Hora do Barback (R$)</label>
+                    <input type="number" step="1" id="cfg-barback-hora" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Convidados por 1 Barman</label>
+                    <input type="number" step="5" id="cfg-conv-barman" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Convidados por 1 Barback (Vidro)</label>
+                    <input type="number" step="10" id="cfg-conv-barback" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Frete a cada 10 km (R$)</label>
+                    <input type="number" step="5" id="cfg-frete-10km" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-sage/10 flex flex-wrap items-center justify-between gap-4">
+                <button type="button" id="btn-reset-defaults" class="px-5 py-2.5 rounded-full border border-terracotta/40 text-terracotta font-display font-semibold text-xs hover:bg-terracotta hover:text-white transition-colors">
+                    Restaurar Padrões Originais
+                </button>
+                <p class="text-xs text-ink/60">Dica: clique em <strong>Salvar Alterações</strong> no topo para aplicar no navegador.</p>
+            </div>
+        </section>
+
+        <!-- ========== ABA 2: CARROSSEL PAISAGEM ========== -->
+        <section id="tab-carrossel" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Carrossel de Fotos (Paisagem)</h2>
+                    <p class="text-sm text-ink/70 mt-1">Adicione fotos do seu dispositivo ou cole o link de uma imagem em formato 16:9.</p>
+                </div>
+                <button type="button" id="btn-add-slide" class="px-5 py-2.5 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-sunset transition-colors">
+                    + Adicionar Slide
+                </button>
+            </div>
+
+            <div class="mb-6 max-w-xs">
+                <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Tempo de troca automática (ms)</label>
+                <input type="number" step="500" min="1500" id="cfg-carousel-interval" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+            </div>
+
+            <div id="carousel-list" class="space-y-4">
+                <!-- Preenchido via JS -->
+            </div>
+        </section>
+
+        <!-- ========== ABA 3: CARDÁPIO DE DRINKS ========== -->
+        <section id="tab-cardapio" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Cardápio de Drinks</h2>
+                    <p class="text-sm text-ink/70 mt-1">Edite os drinks existentes, troque fotos ou adicione novas criações ao site.</p>
+                </div>
+                <button type="button" id="btn-add-drink" class="px-5 py-2.5 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-sunset transition-colors">
+                    + Adicionar Drink
+                </button>
+            </div>
+
+            <div id="drinks-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Preenchido via JS -->
+            </div>
+        </section>
+
+        <!-- ========== ABA 4: FAIXA DE PROMOÇÃO ========== -->
+        <section id="tab-promocao" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="mb-6">
+                <h2 class="font-display font-extrabold text-2xl text-sage">Faixa de Promoção no Topo</h2>
+                <p class="text-sm text-ink/70 mt-1">Ative um aviso promocional que aparece em destaque na página inicial do site.</p>
+            </div>
+
+            <div class="space-y-5 max-w-2xl">
+                <label class="flex items-center gap-3 p-4 rounded-2xl bg-cream border border-sage/15 cursor-pointer">
+                    <input type="checkbox" id="promo-active" class="w-5 h-5 accent-[#E67E45] rounded">
+                    <div>
+                        <span class="font-display font-bold text-sage text-sm block">Ativar faixa de promoção no site</span>
+                        <span class="text-xs text-ink/65">Quando marcada, a barra aparece acima do cabeçalho no index.html.</span>
+                    </div>
+                </label>
+
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Texto da Promoção</label>
+                    <input type="text" id="promo-text" placeholder="Ex: 🔥 10% OFF para eventos fechados neste mês!" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+
+                <div class="p-4 rounded-2xl bg-sage text-cream text-center text-sm font-display font-semibold">
+                    <span class="text-[11px] uppercase tracking-widest text-sunset-light block mb-1">Prévia da Barra</span>
+                    <span id="promo-preview">🔥 10% OFF para eventos fechados neste mês!</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== JAVASCRIPT DO GESTOR ==================== -->
+    <script>
+        const STORAGE_KEY = 'pier084_site_data_v1';
+
+        const DEFAULT_DATA = {
+            precos: {
+                whatsappNumero: '5584999999999',
+                insumoBasePorDrinkPorConvidadoHora: 2.35,
+                frutasEDescartaveisPorConvidado: 8.50,
+                custoLoucaVidroPorConvidado: 0.00,
+                custoCopoPlastico450mlPorConvidado: 4.50,
+                maoDeObraBarmanPorHora: 25.00,
+                maoDeObraBarbackPorHora: 25.00,
+                convidadosPorBarman: 50,
+                convidadosPorBarback: 100,
+                fretePorCada10Km: 100.00
+            },
+            carouselConfig: {
+                autoPlayIntervalMs: 4500
+            },
+            carousel: [
+                {
+                    src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Coquetelaria ao Pôr do Sol',
+                    subtitle: 'Drinks autorais preparados ao vivo no seu evento'
+                },
+                {
+                    src: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Clássicos & Refrescantes',
+                    subtitle: 'Insumos 100% frescos e taçaria de cristal'
+                },
+                {
+                    src: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Estrutura Completa',
+                    subtitle: 'Balcão móvel e equipe especializada em Natal e região'
+                }
+            ],
+            drinks: [
+                { id: 1, name: 'Aperol Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', ingredients: 'Aperol, espumante, água com gás e laranja.', image: 'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=800&q=80' },
+                { id: 2, name: 'Ramazzotti Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', ingredients: 'Ramazzotti Rosato, espumante e água com gás.', image: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=800&q=80' },
+                { id: 3, name: 'Mojito', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Rum branco, hortelã, limão, açúcar e água com gás.', image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80' },
+                { id: 4, name: 'Fitzgerald', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Gin, limão siciliano, xarope de açúcar e Angostura.', image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80' },
+                { id: 5, name: 'Caipirinha', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Cachaça, limão fresco e açúcar. Variações com frutas da estação.', image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80' },
+                { id: 6, name: 'Caipiroska', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Vodka, limão fresco e açúcar, para realçar a fruta.', image: 'https://images.unsplash.com/photo-1556679344-c7306c1976bc?auto=format&fit=crop&w=800&q=80' },
+                { id: 7, name: 'Sex on the Beach', category: 'tropicais', categoryLabel: 'Tropical', ingredients: 'Vodka, licor de pêssego, suco de laranja e groselha ou cranberry.', image: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=800&q=80' },
+                { id: 8, name: 'Piña Colada', category: 'tropicais', categoryLabel: 'Tropical', ingredients: 'Rum, leite de coco e suco de abacaxi.', image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80' },
+                { id: 9, name: 'Negroni', category: 'classicos', categoryLabel: 'Clássico Intenso', ingredients: 'Gin, Campari e vermute tinto, finalizado com casca de laranja.', image: 'https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?auto=format&fit=crop&w=800&q=80' }
+            ],
+            promo: {
+                active: false,
+                text: '🔥 10% OFF para eventos fechados neste mês!'
+            }
+        };
+
+        const CATEGORY_LABELS = {
+            spritz: 'Spritz & Leve',
+            citricos: 'Cítrico & Refrescante',
+            tropicais: 'Tropical',
+            classicos: 'Clássico Intenso'
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        precos: { ...DEFAULT_DATA.precos, ...(parsed.precos || {}) },
+                        carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(parsed.carouselConfig || {}) },
+                        carousel: Array.isArray(parsed.carousel) ? parsed.carousel : DEFAULT_DATA.carousel,
+                        drinks: Array.isArray(parsed.drinks) ? parsed.drinks : DEFAULT_DATA.drinks,
+                        promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) }
+                    };
+                }
+            } catch (e) {
+                console.error('Erro ao ler dados salvos:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function renderPrecos() {
+            document.getElementById('cfg-whatsapp').value = state.precos.whatsappNumero;
+            document.getElementById('cfg-insumo').value = state.precos.insumoBasePorDrinkPorConvidadoHora;
+            document.getElementById('cfg-frutas').value = state.precos.frutasEDescartaveisPorConvidado;
+            document.getElementById('cfg-copo-plastico').value = state.precos.custoCopoPlastico450mlPorConvidado;
+            document.getElementById('cfg-barman-hora').value = state.precos.maoDeObraBarmanPorHora;
+            document.getElementById('cfg-barback-hora').value = state.precos.maoDeObraBarbackPorHora;
+            document.getElementById('cfg-conv-barman').value = state.precos.convidadosPorBarman;
+            document.getElementById('cfg-conv-barback').value = state.precos.convidadosPorBarback;
+            document.getElementById('cfg-frete-10km').value = state.precos.fretePorCada10Km;
+        }
+
+        function collectPrecos() {
+            state.precos.whatsappNumero = document.getElementById('cfg-whatsapp').value.trim();
+            state.precos.insumoBasePorDrinkPorConvidadoHora = parseFloat(document.getElementById('cfg-insumo').value) || 0;
+            state.precos.frutasEDescartaveisPorConvidado = parseFloat(document.getElementById('cfg-frutas').value) || 0;
+            state.precos.custoCopoPlastico450mlPorConvidado = parseFloat(document.getElementById('cfg-copo-plastico').value) || 0;
+            state.precos.maoDeObraBarmanPorHora = parseFloat(document.getElementById('cfg-barman-hora').value) || 0;
+            state.precos.maoDeObraBarbackPorHora = parseFloat(document.getElementById('cfg-barback-hora').value) || 0;
+            state.precos.convidadosPorBarman = Math.max(1, parseInt(document.getElementById('cfg-conv-barman').value, 10) || 50);
+            state.precos.convidadosPorBarback = Math.max(1, parseInt(document.getElementById('cfg-conv-barback').value, 10) || 100);
+            state.precos.fretePorCada10Km = parseFloat(document.getElementById('cfg-frete-10km').value) || 0;
+        }
+
+        function readImageFile(file, callback) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => callback(e.target.result);
+            reader.readAsDataURL(file);
+        }
+
+        function renderCarousel() {
+            document.getElementById('cfg-carousel-interval').value = state.carouselConfig.autoPlayIntervalMs;
+            const list = document.getElementById('carousel-list');
+            list.innerHTML = '';
+
+            state.carousel.forEach((slide, idx) => {
+                const row = document.createElement('div');
+                row.className = 'p-4 rounded-2xl bg-cream border border-sage/15 grid grid-cols-1 md:grid-cols-12 gap-4 items-center';
+                row.innerHTML = `
+                    <div class="md:col-span-3 aspect-[16/9] rounded-xl overflow-hidden bg-cream-dark border border-sage/10">
+                        <img src="${slide.src}" alt="Preview" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/3A5A51/FBF8F3?text=Slide+${idx + 1}'">
+                    </div>
+                    <div class="md:col-span-8 space-y-2.5">
+                        <input type="text" data-slide-title="${idx}" value="${slide.title || ''}" placeholder="Título do slide" class="w-full px-3.5 py-2 rounded-xl bg-white border border-sage/15 text-sm font-semibold text-sage outline-none focus:border-sunset">
+                        <input type="text" data-slide-sub="${idx}" value="${slide.subtitle || ''}" placeholder="Subtítulo" class="w-full px-3.5 py-2 rounded-xl bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" data-slide-src="${idx}" value="${slide.src || ''}" placeholder="URL da imagem" class="flex-grow min-w-[200px] px-3.5 py-2 rounded-xl bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                            <label class="px-3.5 py-2 rounded-xl bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
+                                Subir Foto
+                                <input type="file" accept="image/*" data-slide-file="${idx}" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="md:col-span-1 flex md:justify-end">
+                        <button type="button" data-slide-del="${idx}" class="px-3 py-2 rounded-xl bg-terracotta/15 text-terracotta text-xs font-display font-bold hover:bg-terracotta hover:text-white transition-colors">Remover</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            list.querySelectorAll('[data-slide-title]').forEach(el => {
+                el.addEventListener('input', e => { state.carousel[e.target.dataset.slideTitle].title = e.target.value; });
+            });
+            list.querySelectorAll('[data-slide-sub]').forEach(el => {
+                el.addEventListener('input', e => { state.carousel[e.target.dataset.slideSub].subtitle = e.target.value; });
+            });
+            list.querySelectorAll('[data-slide-src]').forEach(el => {
+                el.addEventListener('input', e => {
+                    state.carousel[e.target.dataset.slideSrc].src = e.target.value;
+                    renderCarousel();
+                });
+            });
+            list.querySelectorAll('[data-slide-file]').forEach(el => {
+                el.addEventListener('change', e => {
+                    const idx = e.target.dataset.slideFile;
+                    readImageFile(e.target.files[0], (dataUrl) => {
+                        state.carousel[idx].src = dataUrl;
+                        renderCarousel();
+                    });
+                });
+            });
+            list.querySelectorAll('[data-slide-del]').forEach(el => {
+                el.addEventListener('click', e => {
+                    state.carousel.splice(parseInt(e.target.dataset.slideDel, 10), 1);
+                    renderCarousel();
+                });
+            });
+        }
+
+        function renderDrinks() {
+            const list = document.getElementById('drinks-list');
+            list.innerHTML = '';
+
+            state.drinks.forEach((drink, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-cream border border-sage/15 flex flex-col gap-3';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-20 h-20 rounded-xl overflow-hidden bg-cream-dark flex-shrink-0 border border-sage/10">
+                            <img src="${drink.image}" alt="${drink.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/150x150/3A5A51/FBF8F3?text=084'">
+                        </div>
+                        <div class="flex-grow space-y-2 min-w-0">
+                            <input type="text" data-drink-name="${idx}" value="${drink.name || ''}" placeholder="Nome do drink" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-sm font-display font-bold text-sage outline-none focus:border-sunset">
+                            <select data-drink-cat="${idx}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                                <option value="spritz" ${drink.category === 'spritz' ? 'selected' : ''}>Spritz &amp; Leve</option>
+                                <option value="citricos" ${drink.category === 'citricos' ? 'selected' : ''}>Cítrico &amp; Refrescante</option>
+                                <option value="tropicais" ${drink.category === 'tropicais' ? 'selected' : ''}>Tropical</option>
+                                <option value="classicos" ${drink.category === 'classicos' ? 'selected' : ''}>Clássico Intenso</option>
+                            </select>
+                        </div>
+                    </div>
+                    <textarea data-drink-ing="${idx}" rows="2" placeholder="Ingredientes e descrição" class="w-full px-3 py-2 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">${drink.ingredients || ''}</textarea>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" data-drink-img="${idx}" value="${drink.image || ''}" placeholder="URL da foto" class="flex-grow min-w-[160px] px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                        <label class="px-3 py-1.5 rounded-lg bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
+                            Subir Foto
+                            <input type="file" accept="image/*" data-drink-file="${idx}" class="hidden">
+                        </label>
+                        <button type="button" data-drink-del="${idx}" class="px-3 py-1.5 rounded-lg bg-terracotta/15 text-terracotta text-xs font-display font-bold hover:bg-terracotta hover:text-white transition-colors">Excluir</button>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            list.querySelectorAll('[data-drink-name]').forEach(el => {
+                el.addEventListener('input', e => { state.drinks[e.target.dataset.drinkName].name = e.target.value; });
+            });
+            list.querySelectorAll('[data-drink-cat]').forEach(el => {
+                el.addEventListener('change', e => {
+                    const idx = e.target.dataset.drinkCat;
+                    state.drinks[idx].category = e.target.value;
+                    state.drinks[idx].categoryLabel = CATEGORY_LABELS[e.target.value] || e.target.value;
+                });
+            });
+            list.querySelectorAll('[data-drink-ing]').forEach(el => {
+                el.addEventListener('input', e => { state.drinks[e.target.dataset.drinkIng].ingredients = e.target.value; });
+            });
+            list.querySelectorAll('[data-drink-img]').forEach(el => {
+                el.addEventListener('input', e => {
+                    state.drinks[e.target.dataset.drinkImg].image = e.target.value;
+                    renderDrinks();
+                });
+            });
+            list.querySelectorAll('[data-drink-file]').forEach(el => {
+                el.addEventListener('change', e => {
+                    const idx = e.target.dataset.drinkFile;
+                    readImageFile(e.target.files[0], (dataUrl) => {
+                        state.drinks[idx].image = dataUrl;
+                        renderDrinks();
+                    });
+                });
+            });
+            list.querySelectorAll('[data-drink-del]').forEach(el => {
+                el.addEventListener('click', e => {
+                    state.drinks.splice(parseInt(e.target.dataset.drinkDel, 10), 1);
+                    renderDrinks();
+                });
+            });
+        }
+
+        function renderPromo() {
+            document.getElementById('promo-active').checked = Boolean(state.promo.active);
+            document.getElementById('promo-text').value = state.promo.text || '';
+            document.getElementById('promo-preview').textContent = state.promo.text || 'Sua mensagem promocional aparecerá aqui';
+        }
+
+        function saveAll() {
+            try {
+                collectPrecos();
+                state.carouselConfig.autoPlayIntervalMs = Math.max(1500, parseInt(document.getElementById('cfg-carousel-interval').value, 10) || 4500);
+                state.promo.active = document.getElementById('promo-active').checked;
+                state.promo.text = document.getElementById('promo-text').value.trim();
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                showToast('Alterações salvas! Atualize o index.html para visualizar.');
+            } catch (e) {
+                showToast('Erro ao salvar (imagens muito grandes podem exceder o limite do navegador).');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderPrecos();
+            renderCarousel();
+            renderDrinks();
+            renderPromo();
+
+            // Troca de abas
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.panel-section').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+                });
+            });
+
+            document.getElementById('btn-save-all').addEventListener('click', saveAll);
+
+            document.getElementById('btn-add-slide').addEventListener('click', () => {
+                state.carousel.push({
+                    src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Novo Slide',
+                    subtitle: 'Descrição do evento'
+                });
+                renderCarousel();
+            });
+
+            document.getElementById('btn-add-drink').addEventListener('click', () => {
+                const nextId = state.drinks.reduce((max, d) => Math.max(max, d.id || 0), 0) + 1;
+                state.drinks.push({
+                    id: nextId,
+                    name: 'Novo Drink',
+                    category: 'citricos',
+                    categoryLabel: 'Cítrico & Refrescante',
+                    ingredients: 'Descreva os ingredientes aqui.',
+                    image: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80'
+                });
+                renderDrinks();
+            });
+
+            document.getElementById('promo-text').addEventListener('input', (e) => {
+                document.getElementById('promo-preview').textContent = e.target.value || 'Sua mensagem promocional aparecerá aqui';
+            });
+
+            document.getElementById('btn-reset-defaults').addEventListener('click', () => {
+                state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                localStorage.removeItem(STORAGE_KEY);
+                renderPrecos();
+                renderCarousel();
+                renderDrinks();
+                renderPromo();
+                showToast('Padrões originais restaurados.');
+            });
+
+            // Exportar JSON para subir no GitHub
+            document.getElementById('btn-export-json').addEventListener('click', () => {
+                collectPrecos();
+                state.carouselConfig.autoPlayIntervalMs = Math.max(1500, parseInt(document.getElementById('cfg-carousel-interval').value, 10) || 4500);
+                state.promo.active = document.getElementById('promo-active').checked;
+                state.promo.text = document.getElementById('promo-text').value.trim();
+
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'dados.json';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Arquivo dados.json exportado!');
+            });
+
+            // Importar JSON
+            document.getElementById('input-import-json').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const imported = JSON.parse(ev.target.result);
+                        state = {
+                            precos: { ...DEFAULT_DATA.precos, ...(imported.precos || {}) },
+                            carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(imported.carouselConfig || {}) },
+                            carousel: Array.isArray(imported.carousel) ? imported.carousel : DEFAULT_DATA.carousel,
+                            drinks: Array.isArray(imported.drinks) ? imported.drinks : DEFAULT_DATA.drinks,
+                            promo: { ...DEFAULT_DATA.promo, ...(imported.promo || {}) }
+                        };
+                        renderPrecos();
+                        renderCarousel();
+                        renderDrinks();
+                        renderPromo();
+                        showToast('Arquivo JSON importado com sucesso! Clique em Salvar.');
+                    } catch {
+                        showToast('Arquivo JSON inválido.');
+                    }
+                };
+                reader.readAsText(file);
+            });
+        });
+    </script>
+</body>
+</html>
