@@ -448,7 +448,7 @@
             </div>
 
             <!-- Grid Galeria de Equipamentos -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div id="estrutura-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <!-- Item 1 -->
                 <div class="reveal delay-100 group bg-white rounded-3xl overflow-hidden border border-sage/10 shadow-sm hover:shadow-xl transition-all duration-500">
                     <div class="img-zoom-container aspect-[4/3] bg-cream-dark">
@@ -631,6 +631,14 @@
                     <h3 class="mt-1.5 font-display font-extrabold text-xl sm:text-2xl text-sage">Qual é a data do seu evento?</h3>
                     <p class="mt-1.5 text-sm text-ink/70 mb-6">Isso nos ajuda a verificar a disponibilidade da equipe Pier 084.</p>
                     <input type="date" id="w-data" class="block w-full max-w-full sm:max-w-xs min-w-0 box-border appearance-none px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-white border-2 border-sage/15 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-base font-medium text-sage transition-all">
+                </div>
+
+                <!-- PASSO 2: Horário de Início -->
+                <div class="wizard-step" data-step="2">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 2</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-xl sm:text-2xl text-sage">Que horas inicia o evento?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">Nossa equipe chega antes para montar toda a estrutura com calma.</p>
+                    <input type="time" id="w-hora" value="17:00" class="block w-full max-w-full sm:max-w-[260px] min-w-0 box-border appearance-none px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-white border-2 border-sage/15 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-base font-medium text-sage transition-all">
                 </div>
 
                 <!-- PASSO 2: Horário de Início -->
@@ -1022,6 +1030,14 @@
             text: ''
         };
 
+        // Imagens padrão da seção "Nosso Padrão" (editáveis pelo gestor.html / Supabase)
+        let estruturaData = [
+            { id: 1, label: '01 • Estação', title: 'Balcão de Bar Móvel', image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80' },
+            { id: 2, label: '02 • Taçaria', title: 'Taças de Cristal', image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80' },
+            { id: 3, label: '03 • Ferramentas', title: 'Utensílios Profissionais', image: 'https://images.unsplash.com/photo-1575037614876-c38a4d44f5b8?auto=format&fit=crop&w=800&q=80' },
+            { id: 4, label: '04 • Frescor', title: 'Insumos & Guarnições', image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80' }
+        ];
+
         // Carrega configurações salvas no Supabase (em tempo real) ou no gestor.html (localStorage)
         const STORAGE_KEY = 'pier084_site_data_v1';
         const SUPABASE_URL = 'https://mjczcycnolipfwmgcboz.supabase.co';
@@ -1048,6 +1064,7 @@
                         if (parsed.carouselConfig?.autoPlayIntervalMs) carouselIntervalMs = parsed.carouselConfig.autoPlayIntervalMs;
                         if (parsed.heroImage) heroImageUrl = parsed.heroImage;
                         if (parsed.promo) promoConfig = parsed.promo;
+                        if (Array.isArray(parsed.estrutura) && parsed.estrutura.length) estruturaData = parsed.estrutura;
                         return;
                     }
                 } catch (err) {
@@ -1066,31 +1083,44 @@
                 if (parsed.carouselConfig?.autoPlayIntervalMs) carouselIntervalMs = parsed.carouselConfig.autoPlayIntervalMs;
                 if (parsed.heroImage) heroImageUrl = parsed.heroImage;
                 if (parsed.promo) promoConfig = parsed.promo;
+                if (Array.isArray(parsed.estrutura) && parsed.estrutura.length) estruturaData = parsed.estrutura;
             } catch (err) {
                 console.warn('Não foi possível carregar dados do gestor:', err);
             }
+        }
+
+        function applyEstruturaImages() {
+            const grid = document.getElementById('estrutura-grid');
+            if (!grid || !Array.isArray(estruturaData)) return;
+            const imgs = grid.querySelectorAll('img');
+            estruturaData.forEach((item, idx) => {
+                if (imgs[idx] && item.image) {
+                    imgs[idx].src = item.image;
+                }
+            });
         }
 
         function formatBRL(val) {
             return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
-        // ==================== CARROSSEL PAISAGEM ====================
+        // ==================== CARROSSEL PAISAGEM (CORRIGIDO + SWIPE) ====================
         let currentSlide = 0;
         let carouselTimer = null;
         function initCarousel() {
             const track = document.getElementById('carousel-track');
             const dots = document.getElementById('carousel-dots');
-            if (!track || !dots || !carouselData.length) return;
+            const wrapper = document.getElementById('hero-carousel');
+            if (!track || !dots || !wrapper || !carouselData.length) return;
 
             track.innerHTML = '';
             dots.innerHTML = '';
             carouselData.forEach((slide, idx) => {
                 const slideEl = document.createElement('div');
-                slideEl.className = 'min-w-full h-full relative flex-shrink-0';
+                slideEl.className = 'w-full min-w-full h-full relative flex-shrink-0 overflow-hidden';
                 slideEl.innerHTML = `
-                    <img src="${slide.src}" alt="${slide.title || 'Pier 084 Bar'}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/960x540/3A5A51/FBF8F3?text=PIER+084'">
-                    <div class="absolute inset-0 bg-gradient-to-t from-sage-dark/75 via-transparent to-transparent flex flex-col justify-end p-5 text-cream">
+                    <img src="${slide.src}" alt="${slide.title || 'Pier 084 Bar'}" class="block w-full h-full object-cover select-none" draggable="false" onerror="this.src='https://placehold.co/960x540/3A5A51/FBF8F3?text=PIER+084'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-sage-dark/75 via-transparent to-transparent flex flex-col justify-end p-5 text-cream pointer-events-none">
                         <p class="font-display font-bold text-base sm:text-lg leading-tight">${slide.title || ''}</p>
                         <p class="text-xs sm:text-sm text-cream/85">${slide.subtitle || ''}</p>
                     </div>
@@ -1101,7 +1131,7 @@
                 dot.type = 'button';
                 dot.className = `w-2.5 h-2.5 rounded-full transition-all ${idx === 0 ? 'bg-sunset w-6' : 'bg-white/60'}`;
                 dot.setAttribute('aria-label', `Slide ${idx + 1}`);
-                dot.addEventListener('click', () => goToSlide(idx));
+                dot.addEventListener('click', () => { goToSlide(idx); startAuto(); });
                 dots.appendChild(dot);
             });
 
@@ -1119,9 +1149,26 @@
             };
             document.getElementById('carousel-prev')?.addEventListener('click', () => { goToSlide(currentSlide - 1); startAuto(); });
             document.getElementById('carousel-next')?.addEventListener('click', () => { goToSlide(currentSlide + 1); startAuto(); });
-            const wrapper = document.getElementById('hero-carousel');
-            wrapper?.addEventListener('mouseenter', () => clearInterval(carouselTimer));
-            wrapper?.addEventListener('mouseleave', startAuto);
+
+            // Swipe com o dedo (Mobile / Touch)
+            let touchStartX = 0;
+            let touchEndX = 0;
+            wrapper.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                clearInterval(carouselTimer);
+            }, { passive: true });
+            wrapper.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) goToSlide(currentSlide + 1);
+                    else goToSlide(currentSlide - 1);
+                }
+                startAuto();
+            }, { passive: true });
+
+            wrapper.addEventListener('mouseenter', () => clearInterval(carouselTimer));
+            wrapper.addEventListener('mouseleave', startAuto);
             startAuto();
         }
 
@@ -1405,6 +1452,7 @@
             }
 
             initCarousel();
+            applyEstruturaImages();
             renderDrinksGrid();
             populateBairros();
 
