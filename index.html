@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PIER 084 BAR | Coquetelaria Autoral para Eventos Privados</title>
+    <meta name="description" content="Bar de drinks para eventos privados, casamentos, aniversários e corporativos. Clássicos e refrescantes com estética pôr do sol.">
+
+    <!-- Google Fonts: Plus Jakarta Sans (Títulos), Fraunces (Detalhes Editoriais), DM Sans (Corpo) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FBF8F3',
+                        'cream-dark': '#F4EFE6',
+                        sage: {
+                            DEFAULT: '#3A5A51',
+                            light: '#4C7267',
+                            dark: '#2A433C',
+                        },
+                        terracotta: {
+                            DEFAULT: '#E67E45',
+                            deep: '#D06830',
+                        },
+                        sunset: {
+                            DEFAULT: '#E67E45',
+                            light: '#F1A361',
+                        },
+                        ink: '#2C3E38',
+                    },
+                    fontFamily: {
+                        display: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        editorial: ['"Fraunces"', 'serif'],
+                        sans: ['"DM Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos Base e Micro-interações */
+        body {
+            background-color: #FBF8F3;
+            color: #2C3E38;
+            font-family: 'DM Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Header ao rolar */
+        .navbar-scrolled {
+            background-color: rgba(251, 248, 243, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            box-shadow: 0 4px 30px rgba(44, 62, 56, 0.06);
+            border-bottom: 1px solid rgba(58, 90, 81, 0.08);
+        }
+
+        /* Animações de Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-100 { transition-delay: 100ms; }
+        .delay-200 { transition-delay: 200ms; }
+        .delay-300 { transition-delay: 300ms; }
+        .delay-400 { transition-delay: 400ms; }
+
+        /* Hero Stagger Entrance */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-animate {
+            opacity: 0;
+            animation: fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Moldura Orgânica Hero */
+        .organic-frame {
+            border-radius: 200px 200px 28px 28px;
+        }
+
+        /* Filtros do Cardápio */
+        .filter-btn {
+            transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .filter-btn.active {
+            background-color: #3A5A51;
+            color: #FBF8F3;
+            border-color: #3A5A51;
+            box-shadow: 0 8px 20px rgba(58, 90, 81, 0.18);
+        }
+
+        /* Transição suave nos cards de drinks */
+        .drink-card {
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+        .drink-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px -12px rgba(44, 62, 56, 0.12);
+        }
+        .drink-card.hidden-card {
+            display: none;
+        }
+
+        /* Zoom sutil em imagens de galeria */
+        .img-zoom-container {
+            overflow: hidden;
+        }
+        .img-zoom-container img {
+            transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .img-zoom-container:hover img {
+            transform: scale(1.06);
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        .modal-content {
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+        }
+
+        /* Folhagem decorativa sutil */
+        .floating-slow {
+            animation: floatSlow 8s ease-in-out infinite;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(1.5deg); }
+        }
+
+        /* Estilos do Wizard de Orçamento */
+        .wizard-step {
+            display: none;
+            animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .wizard-step.active {
+            display: block;
+        }
+        .wizard-choice.selected {
+            border-color: #E67E45;
+            background-color: rgba(230, 126, 69, 0.08);
+            box-shadow: 0 8px 20px rgba(230, 126, 69, 0.12);
+        }
+        .wizard-drink-card.selected {
+            border-color: #E67E45;
+            background-color: rgba(230, 126, 69, 0.06);
+        }
+        .wizard-drink-card.selected .drink-check {
+            background-color: #E67E45;
+            border-color: #E67E45;
+            color: #fff;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sunset/30 selection:text-sage-dark">
+
+    <!-- ==================== 1. HEADER FIXO / NAVBAR ==================== -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
+            <!-- Logo Icon.png no diretório do HTML com fallback elegante -->
+            <a href="#inicio" class="flex items-center gap-3 group focus:outline-none" aria-label="PIER 084 BAR Início">
+                <img
+                    src="Icon.png"
+                    alt="PIER 084 BAR"
+                    class="h-11 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                >
+                <div class="hidden flex items-center gap-2">
+                    <span class="w-9 h-9 rounded-full bg-sunset text-cream font-display font-extrabold text-xs flex items-center justify-center shadow-sm">084</span>
+                    <span class="font-display font-extrabold text-lg text-sage tracking-wider">PIER <span class="text-sunset">084</span></span>
+                </div>
+            </a>
+
+            <!-- Links Desktop -->
+            <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-ink/90">
+                <a href="#inicio" class="hover:text-terracotta transition-colors">Início</a>
+                <a href="#servico" class="hover:text-terracotta transition-colors">O Serviço</a>
+                <a href="#estrutura" class="hover:text-terracotta transition-colors">Estrutura &amp; Materiais</a>
+                <a href="#cardapio" class="hover:text-terracotta transition-colors">Cardápio</a>
+                <button type="button" data-open-wizard class="inline-flex items-center justify-center px-5 py-2.5 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-terracotta transition-all duration-300 shadow-sm hover:shadow-md hover:-translate-y-0.5">
+                    Solicitar Orçamento
+                </button>
+            </nav>
+
+            <!-- Botão Menu Mobile -->
+            <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl text-sage hover:bg-sage/10 transition-colors focus:outline-none" aria-label="Abrir Menu">
+                <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+                </svg>
+                <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- Menu Mobile Dropdown -->
+        <div id="mobile-menu" class="md:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-cream/95 backdrop-blur-lg border-b border-sage/10">
+            <nav class="flex flex-col px-6 py-5 space-y-4 text-base font-medium text-ink">
+                <a href="#inicio" class="mobile-link py-1 hover:text-terracotta transition-colors">Início</a>
+                <a href="#servico" class="mobile-link py-1 hover:text-terracotta transition-colors">O Serviço</a>
+                <a href="#estrutura" class="mobile-link py-1 hover:text-terracotta transition-colors">Estrutura &amp; Materiais</a>
+                <a href="#cardapio" class="mobile-link py-1 hover:text-terracotta transition-colors">Cardápio</a>
+                <button type="button" data-open-wizard class="mobile-link mt-2 inline-flex items-center justify-center px-6 py-3 rounded-full bg-sage text-cream font-display font-semibold hover:bg-terracotta transition-colors">
+                    Solicitar Orçamento
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION ==================== -->
+    <section id="inicio" class="relative pt-32 pb-20 sm:pt-40 sm:pb-28 lg:pt-44 lg:pb-32 overflow-hidden">
+        <!-- Elementos Decorativos Orgânicos (Parallax leve) -->
+        <div class="parallax-el absolute top-24 -left-16 w-72 h-72 rounded-full bg-sunset-light/15 blur-3xl pointer-events-none" data-speed="0.08"></div>
+        <div class="parallax-el absolute bottom-10 -right-20 w-96 h-96 rounded-full bg-sage/10 blur-3xl pointer-events-none" data-speed="-0.06"></div>
+
+        <!-- Ilustração sutil de ramos de eucalipto (SVG) -->
+        <svg class="hidden lg:block absolute top-28 right-8 w-36 h-36 text-sage/20 floating-slow pointer-events-none" viewBox="0 0 120 120" fill="none">
+            <path d="M95 10C75 40 55 70 25 110" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <ellipse cx="78" cy="30" rx="14" ry="7" transform="rotate(-35 78 30)" fill="currentColor"/>
+            <ellipse cx="58" cy="48" rx="13" ry="6.5" transform="rotate(25 58 48)" fill="currentColor"/>
+            <ellipse cx="64" cy="68" rx="15" ry="7" transform="rotate(-40 64 68)" fill="currentColor"/>
+            <ellipse cx="42" cy="84" rx="13" ry="6" transform="rotate(20 42 84)" fill="currentColor"/>
+        </svg>
+
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+                <!-- Coluna de Texto -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="hero-animate inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/80 border border-terracotta/20 text-terracotta font-display font-bold text-[11px] sm:text-xs tracking-[0.18em] uppercase mb-6 shadow-sm" style="animation-delay: 0.1s;">
+                        <span class="w-2 h-2 rounded-full bg-sunset"></span>
+                        Clássicos e Refrescantes • Eventos Privados
+                    </div>
+
+                    <h1 class="hero-animate font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl xl:text-[64px] text-sage leading-[1.08] tracking-tight mb-6" style="animation-delay: 0.2s;">
+                        A arte da <span class="font-editorial font-normal italic text-terracotta">coquetelaria autoral</span> no seu evento.
+                    </h1>
+
+                    <p class="hero-animate text-base sm:text-lg text-ink/80 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-9" style="animation-delay: 0.35s;">
+                        Levamos a leveza do pôr do sol, drinks impecáveis e um bar completo para casamentos, aniversários, confraternizações e eventos corporativos com atendimento sob medida.
+                    </p>
+
+                    <div class="hero-animate flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4" style="animation-delay: 0.5s;">
+                        <button type="button" data-open-wizard class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-terracotta text-cream font-display font-semibold text-sm sm:text-base shadow-lg shadow-terracotta/25 hover:bg-terracotta-deep transition-all duration-300 hover:-translate-y-0.5">
+                            <span>Solicitar Orçamento</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            </svg>
+                        </button>
+                        <a href="#cardapio" class="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-full bg-white border border-sage/25 text-sage font-display font-semibold text-sm sm:text-base hover:bg-sage hover:text-cream transition-all duration-300">
+                            Ver Cardápio
+                        </a>
+                    </div>
+
+                    <!-- Mini Selos de Confiança -->
+                    <div class="hero-animate mt-10 pt-8 border-t border-sage/10 flex flex-wrap items-center justify-center lg:justify-start gap-x-8 gap-y-3 text-sm text-ink/70" style="animation-delay: 0.65s;">
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sunset"></span>
+                            <span>Insumos 100% frescos</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sunset"></span>
+                            <span>Equipe especializada</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sunset"></span>
+                            <span>Taças e estrutura completa</span>
+                        </div>
+                    </div>
+
+                    <!-- Carrossel de Fotos Paisagem (Programável pelo futuro Gestor) -->
+                    <div class="hero-animate mt-10 max-w-xl mx-auto lg:mx-0" style="animation-delay: 0.75s;">
+                        <div class="flex items-center justify-between mb-3 px-1">
+                            <span class="text-[11px] font-display font-bold uppercase tracking-[0.18em] text-sage/80">Destaques &amp; Eventos</span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="carousel-prev" class="w-7 h-7 rounded-full bg-white border border-sage/15 text-sage flex items-center justify-center hover:bg-sunset hover:text-white hover:border-sunset transition-colors" aria-label="Foto anterior">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+                                <button type="button" id="carousel-next" class="w-7 h-7 rounded-full bg-white border border-sage/15 text-sage flex items-center justify-center hover:bg-sunset hover:text-white hover:border-sunset transition-colors" aria-label="Próxima foto">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="hero-carousel" class="relative aspect-[16/9] w-full rounded-3xl overflow-hidden shadow-lg shadow-sage/10 border border-sage/10 bg-cream-dark">
+                            <div id="carousel-track" class="flex h-full transition-transform duration-700 ease-out">
+                                <!-- Slides inseridos via JS (CAROUSEL_DATA) -->
+                            </div>
+                            <div id="carousel-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 z-10">
+                                <!-- Indicadores inseridos via JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Visual com Moldura Orgânica e Parallax -->
+                <div class="lg:col-span-5 relative flex justify-center">
+                    <div class="hero-animate relative w-full max-w-md" style="animation-delay: 0.35s;">
+                        <!-- Borda deslocada decorativa -->
+                        <div class="absolute -inset-3 organic-frame border border-sunset/40 translate-x-2 translate-y-2 pointer-events-none"></div>
+                        
+                        <div class="relative organic-frame overflow-hidden shadow-2xl shadow-sage/15 aspect-[4/5] bg-cream-dark">
+                            <img 
+                                src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1000&q=85" 
+                                alt="Drinks refrescantes ao pôr do sol preparados pela Pier 084 Bar"
+                                class="parallax-el w-full h-full object-cover scale-105"
+                                data-speed="0.05"
+                            >
+                        </div>
+                        <!-- Card Flutuante Minimalista (@pier084bar) -->
+                        <div class="absolute -bottom-5 -left-4 sm:-left-8 bg-white/95 backdrop-blur-md px-5 py-3.5 rounded-2xl shadow-xl shadow-sage/10 border border-sage/10 flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-sunset bg-sunset/10 flex items-center justify-center flex-shrink-0">
+                                <img
+                                    src="Icon.png"
+                                    alt="@pier084bar"
+                                    class="w-full h-full object-cover"
+                                    onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                                >
+                                <span class="hidden text-sunset font-display font-extrabold text-xs">084</span>
+                            </div>
+                            <div>
+                                <p class="font-display font-bold text-sage text-sm leading-tight">@pier084bar</p>
+                                <p class="text-xs text-ink/70">Entre o mar e o copo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. EXPLICAÇÃO DO SERVIÇO ==================== -->
+    <section id="servico" class="py-20 sm:py-28 bg-white relative">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <!-- Cabeçalho da Seção -->
+            <div class="text-center max-w-2xl mx-auto mb-16 reveal">
+                <span class="text-terracotta font-display font-bold text-xs tracking-[0.2em] uppercase">Nosso Serviço</span>
+                <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-sage tracking-tight">
+                    Como funciona a experiência <span class="font-editorial font-normal italic text-terracotta">Pier 084</span>
+                </h2>
+                <p class="mt-4 text-ink/75 text-base sm:text-lg leading-relaxed">
+                    Cuidamos de cada detalhe para que você e seus convidados aproveitem drinks equilibrados, apresentação impecável e a leveza de um pôr do sol inesquecível.
+                </p>
+            </div>
+
+            <!-- Grid de 4 Pilares -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                <!-- Pilar 1 -->
+                <div class="reveal delay-100 p-7 rounded-3xl bg-cream border border-sage/10 hover:border-sunset/50 transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-sage/10 text-sage flex items-center justify-center mb-6 group-hover:bg-sage group-hover:text-cream transition-colors duration-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-sage mb-2.5">Planejamento &amp; Cardápio</h3>
+                    <p class="text-sm text-ink/75 leading-relaxed">
+                        Definimos juntos a carta de drinks ideal para o perfil dos seus convidados, horário e estilo da celebração.
+                    </p>
+                </div>
+
+                <!-- Pilar 2 -->
+                <div class="reveal delay-200 p-7 rounded-3xl bg-cream border border-sage/10 hover:border-sunset/50 transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-sage/10 text-sage flex items-center justify-center mb-6 group-hover:bg-sage group-hover:text-cream transition-colors duration-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-sage mb-2.5">Estrutura &amp; Logística</h3>
+                    <p class="text-sm text-ink/75 leading-relaxed">
+                        Levamos balcão de bar móvel, taças de cristal, utensílios profissionais, montagem prévia e desmontagem completa.
+                    </p>
+                </div>
+
+                <!-- Pilar 3 -->
+                <div class="reveal delay-300 p-7 rounded-3xl bg-cream border border-sage/10 hover:border-sunset/50 transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-sage/10 text-sage flex items-center justify-center mb-6 group-hover:bg-sage group-hover:text-cream transition-colors duration-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-sage mb-2.5">Bartenders de Alto Padrão</h3>
+                    <p class="text-sm text-ink/75 leading-relaxed">
+                        Equipe uniformizada, ágil e cordial, treinada para entregar hospitalidade e consistência em cada taça servida.
+                    </p>
+                </div>
+
+                <!-- Pilar 4 -->
+                <div class="reveal delay-400 p-7 rounded-3xl bg-cream border border-sage/10 hover:border-sunset/50 transition-all duration-300 group hover:-translate-y-1">
+                    <div class="w-12 h-12 rounded-2xl bg-sage/10 text-sage flex items-center justify-center mb-6 group-hover:bg-sage group-hover:text-cream transition-colors duration-300">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-sage mb-2.5">Insumos &amp; Gelo Premium</h3>
+                    <p class="text-sm text-ink/75 leading-relaxed">
+                        Frutas frescas da estação, xaropes artesanais, guarnições aromáticas e gelo de qualidade para máxima refrescância.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. ESTRUTURA & MATERIAIS UTILIZADOS ==================== -->
+    <section id="estrutura" class="py-20 sm:py-28 bg-cream relative">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 reveal">
+                <div class="max-w-xl">
+                    <span class="text-terracotta font-display font-bold text-xs tracking-[0.2em] uppercase">Nosso Padrão</span>
+                    <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-sage tracking-tight">
+                        Estrutura &amp; <span class="font-editorial font-normal italic text-terracotta">materiais</span> utilizados
+                    </h2>
+                </div>
+                <p class="mt-4 md:mt-0 text-ink/75 text-sm sm:text-base max-w-md">
+                    Cada equipamento e taça é selecionado para unir funcionalidade na operação e elegância na decoração do seu evento.
+                </p>
+            </div>
+
+            <!-- Grid Galeria de Equipamentos -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Item 1 -->
+                <div class="reveal delay-100 group bg-white rounded-3xl overflow-hidden border border-sage/10 shadow-sm hover:shadow-xl transition-all duration-500">
+                    <div class="img-zoom-container aspect-[4/3] bg-cream-dark">
+                        <img 
+                            src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80" 
+                            alt="Balcão de Bar Móvel e Estação Completa"
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=Bar+Movel'"
+                        >
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[11px] font-display font-bold tracking-wider uppercase text-sunset">01 • Estação</span>
+                        <h3 class="mt-1 font-display font-bold text-lg text-sage">Balcão de Bar Móvel</h3>
+                        <p class="mt-2 text-sm text-ink/75 leading-relaxed">
+                            Design limpo e versátil que se integra perfeitamente à estética de eventos diurnos, ao pôr do sol ou noturnos.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="reveal delay-200 group bg-white rounded-3xl overflow-hidden border border-sage/10 shadow-sm hover:shadow-xl transition-all duration-500">
+                    <div class="img-zoom-container aspect-[4/3] bg-cream-dark">
+                        <img 
+                            src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80" 
+                            alt="Taças e Copos de Cristal"
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=Tacas+de+Cristal'"
+                        >
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[11px] font-display font-bold tracking-wider uppercase text-sunset">02 • Taçaria</span>
+                        <h3 class="mt-1 font-display font-bold text-lg text-sage">Taças de Cristal</h3>
+                        <p class="mt-2 text-sm text-ink/75 leading-relaxed">
+                            Taças Coupe, Spritz e copos Old Fashioned/Highball selecionados para valorizar aromas e apresentação.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="reveal delay-300 group bg-white rounded-3xl overflow-hidden border border-sage/10 shadow-sm hover:shadow-xl transition-all duration-500">
+                    <div class="img-zoom-container aspect-[4/3] bg-cream-dark">
+                        <img 
+                            src="https://images.unsplash.com/photo-1575037614876-c38a4d44f5b8?auto=format&fit=crop&w=800&q=80" 
+                            alt="Utensílios de Coquetelaria Profissional"
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=Utensilios'"
+                        >
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[11px] font-display font-bold tracking-wider uppercase text-sunset">03 • Ferramentas</span>
+                        <h3 class="mt-1 font-display font-bold text-lg text-sage">Utensílios Profissionais</h3>
+                        <p class="mt-2 text-sm text-ink/75 leading-relaxed">
+                            Coqueteleiras, dosadores, colheres bailarina e maceradores de alta precisão para consistência em cada drink.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="reveal delay-400 group bg-white rounded-3xl overflow-hidden border border-sage/10 shadow-sm hover:shadow-xl transition-all duration-500">
+                    <div class="img-zoom-container aspect-[4/3] bg-cream-dark">
+                        <img 
+                            src="https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80" 
+                            alt="Frutas Frescas e Guarnições Aromáticas"
+                            class="w-full h-full object-cover"
+                            onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=Insumos+Frescos'"
+                        >
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[11px] font-display font-bold tracking-wider uppercase text-sunset">04 • Frescor</span>
+                        <h3 class="mt-1 font-display font-bold text-lg text-sage">Insumos &amp; Guarnições</h3>
+                        <p class="mt-2 text-sm text-ink/75 leading-relaxed">
+                            Frutas frescas cortadas no dia, ervas aromáticas, xaropes artesanais e gelo cristalino em abundância.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. CARDÁPIO OFICIAL ==================== -->
+    <section id="cardapio" class="py-20 sm:py-28 bg-white relative">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <span class="text-terracotta font-display font-bold text-xs tracking-[0.2em] uppercase">Clássicos &amp; Refrescantes</span>
+                <h2 class="mt-3 font-display font-extrabold text-3xl sm:text-4xl lg:text-[42px] text-sage tracking-tight">
+                    Nosso <span class="font-editorial font-normal italic text-terracotta">Cardápio</span>
+                </h2>
+                <p class="mt-4 text-ink/75 text-base sm:text-lg leading-relaxed">
+                    Conheça os 9 drinks oficiais da Pier 084 Bar. Clique em qualquer drink para ver mais detalhes.
+                </p>
+            </div>
+
+            <!-- Filtros do Cardápio -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-12 reveal">
+                <button type="button" class="filter-btn active px-5 py-2.5 rounded-full border border-sage/20 bg-cream text-sage font-display font-semibold text-xs sm:text-sm" data-filter="todos">
+                    Todos (9)
+                </button>
+                <button type="button" class="filter-btn px-5 py-2.5 rounded-full border border-sage/20 bg-cream text-sage font-display font-semibold text-xs sm:text-sm" data-filter="spritz">
+                    Spritz &amp; Leves
+                </button>
+                <button type="button" class="filter-btn px-5 py-2.5 rounded-full border border-sage/20 bg-cream text-sage font-display font-semibold text-xs sm:text-sm" data-filter="citricos">
+                    Cítricos &amp; Refrescantes
+                </button>
+                <button type="button" class="filter-btn px-5 py-2.5 rounded-full border border-sage/20 bg-cream text-sage font-display font-semibold text-xs sm:text-sm" data-filter="tropicais">
+                    Tropicais
+                </button>
+                <button type="button" class="filter-btn px-5 py-2.5 rounded-full border border-sage/20 bg-cream text-sage font-display font-semibold text-xs sm:text-sm" data-filter="classicos">
+                    Clássicos Intensos
+                </button>
+            </div>
+
+            <!-- Grid onde o JavaScript renderiza os 9 drinks -->
+            <div id="drinks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. CHAMADA PARA O ORÇAMENTO ONLINE (ABRE MODAL) ==================== -->
+    <section id="orcamento" class="py-20 sm:py-28 bg-sage text-cream relative overflow-hidden">
+        <!-- Detalhes Decorativos -->
+        <div class="absolute top-0 right-0 w-80 h-80 rounded-full bg-sunset/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 rounded-full bg-sage-light/30 blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-4xl mx-auto px-5 sm:px-8 relative z-10 text-center reveal">
+            <span class="inline-block px-3.5 py-1 rounded-full bg-sunset/20 text-sunset-light font-display font-bold text-xs tracking-[0.18em] uppercase mb-4">
+                Orçamento Online • Natal &amp; Região
+            </span>
+            <h2 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-[46px] leading-tight">
+                Monte seu bar <span class="font-editorial font-normal italic text-sunset-light">passo a passo</span>
+            </h2>
+            <p class="mt-4 text-cream/85 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
+                Abra nosso simulador interativo para escolher a data, quantidade de convidados, bairro do evento, tipo de louça e os drinks do cardápio — com cálculo automático e envio direto para o WhatsApp.
+            </p>
+            <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button type="button" data-open-wizard class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-10 py-4 rounded-full bg-sunset text-cream font-display font-bold text-base shadow-xl shadow-sunset/30 hover:bg-terracotta-deep transition-all duration-300 hover:-translate-y-0.5">
+                    <span>Abrir Calculadora de Orçamento</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== MODAL DO ORÇAMENTO ONLINE (WIZARD) ==================== -->
+    <div id="wizard-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6">
+        <div id="wizard-modal-backdrop" class="modal-backdrop fixed inset-0 bg-sage-dark/70 backdrop-blur-sm opacity-0"></div>
+        <div id="wizard-modal-content" class="modal-content relative z-10 w-full max-w-4xl max-h-[92vh] bg-cream text-ink rounded-3xl shadow-2xl border border-sage/15 overflow-hidden flex flex-col opacity-0 scale-95">
+            <!-- Barra de Progresso Superior -->
+            <div class="bg-cream-dark px-6 sm:px-8 pt-5 pb-4 border-b border-sage/10 flex-shrink-0">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <span class="text-[11px] font-display font-bold uppercase tracking-widest text-sunset">PIER 084 BAR</span>
+                        <h3 class="font-display font-extrabold text-lg sm:text-xl text-sage leading-tight">Orçamento Online</h3>
+                    </div>
+                    <button type="button" id="wizard-modal-close" class="w-9 h-9 rounded-full bg-white text-sage flex items-center justify-center shadow-sm border border-sage/10 hover:bg-terracotta hover:text-white transition-colors" aria-label="Fechar orçamento">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="flex items-center justify-between text-xs font-display font-bold text-sage mb-2">
+                    <span id="wizard-step-label">Passo 1 de 8</span>
+                    <span id="wizard-percent-label" class="text-sunset">12%</span>
+                </div>
+                <div class="w-full h-2 bg-sage/10 rounded-full overflow-hidden">
+                    <div id="wizard-progress-bar" class="h-full bg-gradient-to-r from-sunset to-sunset-light rounded-full transition-all duration-500 ease-out" style="width: 12.5%;"></div>
+                </div>
+            </div>
+
+            <!-- Corpo das Etapas (Scrollável) -->
+            <div class="p-6 sm:p-8 overflow-y-auto flex-grow">
+                <!-- Erro de Validação -->
+                <div id="wizard-error" class="hidden mb-6 p-3.5 rounded-2xl bg-sunset/10 border border-sunset/30 text-terracotta-deep text-sm font-medium text-center"></div>
+
+                <!-- PASSO 1: Data do Evento -->
+                <div class="wizard-step active" data-step="1">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 1</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Qual é a data do seu evento?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">Isso nos ajuda a verificar a disponibilidade da equipe Pier 084.</p>
+                    <input type="date" id="w-data" class="w-full sm:w-80 px-5 py-4 rounded-2xl bg-white border-2 border-sage/15 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-base font-medium text-sage transition-all">
+                </div>
+
+                <!-- PASSO 2: Horário de Início -->
+                <div class="wizard-step" data-step="2">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 2</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Que horas inicia o evento?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">Nossa equipe chega antes para montar toda a estrutura com calma.</p>
+                    <input type="time" id="w-hora" value="17:00" class="w-full sm:w-64 px-5 py-4 rounded-2xl bg-white border-2 border-sage/15 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-base font-medium text-sage transition-all">
+                </div>
+
+                <!-- PASSO 3: Duração do Serviço -->
+                <div class="wizard-step" data-step="3">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 3</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Quantas horas de serviço você deseja?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">Escolha uma das opções padrão ou defina um tempo personalizado.</p>
+                    <div class="grid grid-cols-3 sm:grid-cols-5 gap-3 mb-5">
+                        <button type="button" class="wizard-choice duracao-btn py-3.5 rounded-2xl border-2 border-sage/15 bg-white font-display font-bold text-sage hover:border-sunset transition-all" data-hours="3">3h</button>
+                        <button type="button" class="wizard-choice duracao-btn selected py-3.5 rounded-2xl border-2 border-sage/15 bg-white font-display font-bold text-sage hover:border-sunset transition-all" data-hours="4">4h</button>
+                        <button type="button" class="wizard-choice duracao-btn py-3.5 rounded-2xl border-2 border-sage/15 bg-white font-display font-bold text-sage hover:border-sunset transition-all" data-hours="5">5h</button>
+                        <button type="button" class="wizard-choice duracao-btn py-3.5 rounded-2xl border-2 border-sage/15 bg-white font-display font-bold text-sage hover:border-sunset transition-all" data-hours="6">6h</button>
+                        <button type="button" class="wizard-choice duracao-btn py-3.5 rounded-2xl border-2 border-sage/15 bg-white font-display font-bold text-sage hover:border-sunset transition-all" data-hours="8">8h</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label for="w-horas-custom" class="text-sm text-ink/75">Ou personalizado (horas):</label>
+                        <input type="number" id="w-horas-custom" min="2" max="12" value="4" class="w-24 px-4 py-2.5 rounded-xl bg-white border-2 border-sage/15 focus:border-sunset outline-none text-sm font-bold text-sage text-center">
+                    </div>
+                </div>
+
+                <!-- PASSO 4: Quantidade de Convidados -->
+                <div class="wizard-step" data-step="4">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 4</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Quantas pessoas estarão no evento?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">A cada 50 convidados alocamos 1 barman para manter o atendimento ágil.</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5 mb-6">
+                        <input type="range" id="w-convidados-range" min="20" max="500" step="5" value="80" class="w-full accent-[#E67E45] cursor-pointer">
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <input type="number" id="w-convidados" min="10" max="1000" value="80" class="w-24 px-4 py-3 rounded-xl bg-white border-2 border-sage/15 focus:border-sunset outline-none text-lg font-display font-extrabold text-sage text-center">
+                            <span class="text-sm font-medium text-ink/70">pessoas</span>
+                        </div>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sage/5 border border-sage/15 flex items-center gap-3 text-sm">
+                        <span class="w-9 h-9 rounded-full bg-sunset/15 text-sunset font-display font-extrabold flex items-center justify-center" id="w-barmans-badge">2</span>
+                        <div>
+                            <p class="font-display font-bold text-sage">Equipe recomendada: <span id="w-barmans-text">2 barmans</span></p>
+                            <p class="text-xs text-ink/65">Regra: 1 barman para cada 50 convidados (R$ 25,00/h cada).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASSO 5: Localização Automática (Cidade / Bairro + Rua) -->
+                <div class="wizard-step" data-step="5">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 5</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Onde será o evento?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">Selecione o município e o bairro e informe apenas o nome da rua. Calculamos automaticamente a distância saindo do <strong>Alecrim, Natal - RN</strong>.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label for="w-cidade" class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Município *</label>
+                            <select id="w-cidade" class="w-full px-4 py-3 rounded-xl bg-white border-2 border-sage/15 focus:border-sunset outline-none text-sm font-medium text-sage">
+                                <option value="Natal">Natal - RN</option>
+                                <option value="Parnamirim">Parnamirim - RN</option>
+                                <option value="São Gonçalo do Amarante">São Gonçalo do Amarante - RN</option>
+                                <option value="Extremoz">Extremoz - RN</option>
+                                <option value="São José de Mipibu">São José de Mipibu - RN</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="w-bairro-select" class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Bairro *</label>
+                            <select id="w-bairro-select" class="w-full px-4 py-3 rounded-xl bg-white border-2 border-sage/15 focus:border-sunset outline-none text-sm font-medium text-sage">
+                                <!-- Preenchido via JS conforme o município -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-5">
+                        <label for="w-rua" class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Rua / Nome do Local do Evento *</label>
+                        <input type="text" id="w-rua" placeholder="Ex: Av. Engenheiro Roberto Freire, 123 (ou nome do salão/condomínio)" class="w-full px-4 py-3 rounded-xl bg-white border-2 border-sage/15 focus:border-sunset outline-none text-sm">
+                    </div>
+                    <div class="p-4 rounded-2xl bg-sunset/10 border border-sunset/25 text-sm text-sage flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="block text-xs text-ink/70">Distância calculada a partir do Alecrim:</span>
+                            <strong id="w-dist-preview" class="text-sage font-display">~ 2 km</strong>
+                        </div>
+                        <div class="sm:text-right">
+                            <span class="block text-xs text-ink/70">Transporte / Frete automático:</span>
+                            <strong id="w-frete-preview" class="text-terracotta-deep font-display text-lg">R$ 100,00</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PASSO 6: Tipo de Copos / Louça -->
+                <div class="wizard-step" data-step="6">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 6</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Você prefere louça de vidro ou copos de plástico?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-6">A escolha impacta diretamente na equipe de apoio (barback) ou no custo de descartáveis.</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button type="button" class="wizard-choice copo-btn selected text-left p-6 rounded-3xl border-2 border-sage/15 bg-white hover:border-sunset transition-all" data-copo="vidro">
+                            <div class="w-11 h-11 rounded-2xl bg-sage/10 text-sage flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 2h8l-1 9a3 3 0 01-6 0L8 2zm4 12v8m-4 0h8"/>
+                                </svg>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-sage">Louça de Vidro</h4>
+                            <p class="mt-1 text-xs text-ink/70 leading-relaxed">Sem custo de aluguel para as taças. Adiciona <strong>+1 barback</strong> para cada 100 convidados (R$ 25,00/h) para recolha e lavagem.</p>
+                        </button>
+
+                        <button type="button" class="wizard-choice copo-btn text-left p-6 rounded-3xl border-2 border-sage/15 bg-white hover:border-sunset transition-all" data-copo="plastico">
+                            <div class="w-11 h-11 rounded-2xl bg-sunset/15 text-sunset flex items-center justify-center mb-4">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 3h12l-1.5 16a2 2 0 01-2 1.8H9.5a2 2 0 01-2-1.8L6 3z"/>
+                                </svg>
+                            </div>
+                            <h4 class="font-display font-bold text-lg text-sage">Copos de Plástico (450ml)</h4>
+                            <p class="mt-1 text-xs text-ink/70 leading-relaxed">Descartáveis resistentes de 450ml. Sem necessidade de barback, considerando apenas o custo da compra dos copos.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PASSO 7: Seleção dos Drinks do Cardápio -->
+                <div class="wizard-step" data-step="7">
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 7</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Quais drinks você quer no cardápio?</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-5">Clique no card para marcar/desmarcar ou em <strong>"Mais detalhes"</strong> para ver fotos e ingredientes.</p>
+                    <div id="wizard-drinks-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                        <!-- Inserido via JS -->
+                    </div>
+                </div>
+
+                <!-- PASSO 8: Resumo Final e Orçamento Calculado -->
+                <div class="wizard-step" data-step="8">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                        <div>
+                            <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Revisão Final</span>
+                            <h3 class="mt-1 font-display font-extrabold text-2xl text-sage">Confirme os dados do seu orçamento</h3>
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage/10 text-sage text-xs font-display font-bold">Estimativa Instantânea</span>
+                    </div>
+
+                    <div id="wizard-summary-details" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm">
+                        <!-- Preenchido via JS -->
+                    </div>
+
+                    <!-- Detalhamento de Custos -->
+                    <div class="bg-white rounded-2xl border border-sage/15 p-5 sm:p-6 mb-6">
+                        <h4 class="font-display font-bold text-sage text-sm uppercase tracking-wider mb-4">Detalhamento Estimado</h4>
+                        <div id="wizard-price-breakdown" class="space-y-2.5 text-sm text-ink/80">
+                            <!-- Preenchido via JS -->
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-sage/15 flex items-center justify-between">
+                            <span class="font-display font-bold text-sage text-base">Valor Total Estimado</span>
+                            <span id="wizard-total-price" class="font-display font-extrabold text-2xl sm:text-3xl text-sunset">R$ 0,00</span>
+                        </div>
+                        <p class="mt-2 text-[11px] text-ink/55">* Valor estimado sujeito a confirmação final de data, local e disponibilidade no WhatsApp.</p>
+                    </div>
+
+                    <!-- Botão WhatsApp -->
+                    <button type="button" id="btn-whatsapp-confirm" class="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-sunset text-cream font-display font-bold text-base shadow-lg shadow-sunset/30 hover:bg-terracotta-deep transition-all duration-300 hover:-translate-y-0.5">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                        </svg>
+                        <span>Confirmar e Fechar no WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rodapé Fixo do Modal: Voltar / Avançar -->
+            <div class="px-6 sm:px-8 py-4 bg-cream-dark border-t border-sage/10 flex items-center justify-between gap-4 flex-shrink-0">
+                <button type="button" id="wizard-prev" class="px-6 py-3 rounded-full border border-sage/25 bg-white text-sage font-display font-semibold text-sm hover:bg-sage hover:text-cream transition-all disabled:opacity-40 disabled:pointer-events-none">
+                    ← Voltar
+                </button>
+                <button type="button" id="wizard-next" class="px-8 py-3 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-sunset transition-all shadow-md">
+                    Avançar →
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ==================== MODAL DE DETALHE DO DRINK ==================== -->
+    <div id="drink-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-6">
+        <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-sage-dark/55 backdrop-blur-sm opacity-0"></div>
+        <div id="modal-content" class="modal-content relative z-10 w-full max-w-lg max-h-[90vh] bg-cream rounded-3xl overflow-hidden shadow-2xl border border-sage/15 opacity-0 scale-95 flex flex-col">
+            <button id="modal-close" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/90 text-sage flex items-center justify-center shadow-md hover:bg-terracotta hover:text-white transition-colors" aria-label="Fechar detalhes">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+            <div class="overflow-y-auto">
+                <div class="aspect-[16/10] w-full bg-cream-dark overflow-hidden">
+                    <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                </div>
+                <div class="p-7">
+                    <span id="modal-category" class="text-[11px] font-display font-bold uppercase tracking-widest text-terracotta"></span>
+                    <h3 id="modal-title" class="mt-1 font-display font-extrabold text-2xl text-sage"></h3>
+                    <p id="modal-ingredients" class="mt-3 text-ink/80 text-base leading-relaxed"></p>
+                    <p id="modal-description" class="mt-3 text-sm text-ink/65 leading-relaxed">
+                        Preparado ao vivo com gelo cristalino, frutas frescas selecionadas e equilíbrio ideal de sabores para refrescar os seus convidados.
+                    </p>
+                    <div class="mt-6 pt-5 border-t border-sage/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <span class="text-xs text-ink/60">Preparado ao vivo no seu evento</span>
+                        <button type="button" id="modal-cta" class="px-6 py-3 rounded-full bg-sunset text-cream font-display font-bold text-sm hover:bg-terracotta-deep transition-colors shadow-md">
+                            Quero este drink
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        // =========================================================================
+        // CONFIGURAÇÃO DE PREÇOS DO ORÇAMENTO (Fácil edição futura)
+        // =========================================================================
+        const CONFIG_PRECOS = {
+            whatsappNumero: '5584999999999', // Substitua pelo número oficial com DDI+DDD
+            insumoBasePorDrinkPorConvidadoHora: 2.35, // Custo médio de bebidas por drink/convidado/hora
+            frutasEDescartaveisPorConvidado: 8.50,    // Frutas frescas, guardanapos, canudos e gelo por convidado
+            custoLoucaVidroPorConvidado: 0.00,        // Louça de vidro não gera custo de taça para o cliente
+            custoCopoPlastico450mlPorConvidado: 4.50, // Custo estimado para compra de copos de plástico 450ml
+            maoDeObraBarmanPorHora: 25.00,            // Mão de obra por barman/hora
+            maoDeObraBarbackPorHora: 25.00,           // Mão de obra por barback/hora (louça de vidro)
+            convidadosPorBarman: 50,                  // Regra: 1 barman a cada 50 convidados
+            convidadosPorBarback: 100,                // Regra: +1 barback a cada 100 convidados (se louça de vidro)
+            fretePorCada10Km: 100.00                  // Regra: R$ 100,00 a cada 10 km a partir do Alecrim, Natal-RN
+        };
+
+        // Base de distâncias aproximadas (km) saindo do Alecrim, Natal - RN
+        const DISTANCIAS_BAIRROS = {
+            'Natal': {
+                'Alecrim': 1, 'Lagoa Seca': 2, 'Quintas': 3, 'Barro Vermelho': 3, 'Tirol': 4,
+                'Cidade Alta': 4, 'Dix-Sept Rosado': 4, 'Bom Pastor': 5, 'Petrópolis': 5,
+                'Nossa Senhora de Nazaré': 5, 'Ribeira': 5, 'Lagoa Nova': 5, 'Rocas': 6,
+                'Areia Preta': 6, 'Mãe Luíza': 6, 'Praia do Meio': 6, 'Santos Reis': 7,
+                'Cidade da Esperança': 7, 'Candelária': 8, 'Felipe Camarão': 9, 'Potengi': 9,
+                'Lagoa Azul': 10, 'Igapó': 10, 'Neópolis': 10, 'Capim Macio': 11,
+                'Pajuçara': 12, 'Redinha': 12, 'Nossa Senhora da Apresentação': 13,
+                'Planalto': 13, 'Pitimbu': 13, 'Ponta Negra': 16, 'Guarapes': 17,
+                'Cidade Nova': 9, 'Nordeste': 4, 'Nova Descoberta': 7, 'Salinas': 8
+            },
+            'Parnamirim': {
+                'Nova Parnamirim': 15, 'Emaús': 18, 'Parque Industrial': 19, 'Bela Vista': 20,
+                'Centro': 21, 'Cohabinal': 21, 'Santos Reis': 21, 'Rosa dos Ventos': 22,
+                'Nova Esperança': 22, 'Passagem de Areia': 23, 'Vale do Sol': 23,
+                'Liberdade': 24, 'Cajupiranga': 25, 'Cotovelo': 26, 'Pirangi do Norte': 29,
+                'Pium': 27
+            },
+            'São Gonçalo do Amarante': {
+                'Golandim': 13, 'Amarante': 14, 'Jardim Lola': 15, 'Regomoleiro': 16,
+                'Santo Antônio do Potengi': 17, 'Centro': 18, 'Jardim Petrópolis': 19,
+                'Serrinha': 22, 'Guanduba': 24, 'Pajuçara (SGA)': 16
+            },
+            'Extremoz': {
+                'Estivas': 16, 'Centro': 18, 'Sport Club': 19, 'Redinha Nova': 15,
+                'Genipabu': 22, 'Pitangui': 28, 'Barra do Rio': 26, 'Graçandu': 29
+            },
+            'São José de Mipibu': {
+                'Centro': 35, 'Laranjeiras do Abdias': 32, 'Mendes': 36, 'Arenã': 38,
+                'Bosque das Colinas': 30, 'Tanques': 39, 'Lagoa do Bonfim': 42
+            }
+        };
+
+        // Dados oficiais dos 9 drinks do cardápio PIER 084 BAR
+        const drinksData = [
+            {
+                id: 1,
+                name: 'Aperol Spritz',
+                category: 'spritz',
+                categoryLabel: 'Spritz & Leve',
+                ingredients: 'Aperol, espumante, água com gás e laranja.',
+                image: 'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 2,
+                name: 'Ramazzotti Spritz',
+                category: 'spritz',
+                categoryLabel: 'Spritz & Leve',
+                ingredients: 'Ramazzotti Rosato, espumante e água com gás.',
+                image: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 3,
+                name: 'Mojito',
+                category: 'citricos',
+                categoryLabel: 'Cítrico & Refrescante',
+                ingredients: 'Rum branco, hortelã, limão, açúcar e água com gás.',
+                image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 4,
+                name: 'Fitzgerald',
+                category: 'citricos',
+                categoryLabel: 'Cítrico & Refrescante',
+                ingredients: 'Gin, limão siciliano, xarope de açúcar e Angostura.',
+                image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 5,
+                name: 'Caipirinha',
+                category: 'citricos',
+                categoryLabel: 'Cítrico & Refrescante',
+                ingredients: 'Cachaça, limão fresco e açúcar. Variações com frutas da estação.',
+                image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 6,
+                name: 'Caipiroska',
+                category: 'citricos',
+                categoryLabel: 'Cítrico & Refrescante',
+                ingredients: 'Vodka, limão fresco e açúcar, para realçar a fruta.',
+                image: 'https://images.unsplash.com/photo-1556679344-c7306c1976bc?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 7,
+                name: 'Sex on the Beach',
+                category: 'tropicais',
+                categoryLabel: 'Tropical',
+                ingredients: 'Vodka, licor de pêssego, suco de laranja e groselha ou cranberry.',
+                image: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 8,
+                name: 'Piña Colada',
+                category: 'tropicais',
+                categoryLabel: 'Tropical',
+                ingredients: 'Rum, leite de coco e suco de abacaxi.',
+                image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80'
+            },
+            {
+                id: 9,
+                name: 'Negroni',
+                category: 'classicos',
+                categoryLabel: 'Clássico Intenso',
+                ingredients: 'Gin, Campari e vermute tinto, finalizado com casca de laranja.',
+                image: 'https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?auto=format&fit=crop&w=800&q=80'
+            }
+        ];
+
+        // =========================================================================
+        // DADOS DO CARROSSEL DE FOTOS (PAISAGEM) - Programável pelo futuro Gestor
+        // =========================================================================
+        const CAROUSEL_CONFIG = {
+            autoPlayIntervalMs: 4500 // Tempo de troca automática em ms
+        };
+        const CAROUSEL_DATA = [
+            {
+                src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
+                title: 'Coquetelaria ao Pôr do Sol',
+                subtitle: 'Drinks autorais preparados ao vivo no seu evento'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=80',
+                title: 'Clássicos & Refrescantes',
+                subtitle: 'Insumos 100% frescos e taçaria de cristal'
+            },
+            {
+                src: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=1200&q=80',
+                title: 'Estrutura Completa',
+                subtitle: 'Balcão móvel e equipe especializada em Natal e região'
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // =========================================================================
+            // INICIALIZAÇÃO DO CARROSSEL PAISAGEM
+            // =========================================================================
+            const carouselTrack = document.getElementById('carousel-track');
+            const carouselDots = document.getElementById('carousel-dots');
+            const carouselEl = document.getElementById('hero-carousel');
+            let carouselIndex = 0;
+            let carouselTimer = null;
+
+            if (carouselTrack && carouselDots && CAROUSEL_DATA.length > 0) {
+                CAROUSEL_DATA.forEach((slide, i) => {
+                    const slideEl = document.createElement('div');
+                    slideEl.className = 'w-full h-full flex-shrink-0 relative';
+                    slideEl.innerHTML = `
+                        <img src="${slide.src}" alt="${slide.title}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='https://placehold.co/1200x675/3A5A51/FBF8F3?text=PIER+084+BAR'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-sage-dark/70 via-sage-dark/10 to-transparent flex flex-col justify-end p-5 pb-8 text-left">
+                            <p class="font-display font-bold text-cream text-sm sm:text-base leading-tight">${slide.title}</p>
+                            <p class="text-cream/85 text-xs mt-0.5">${slide.subtitle}</p>
+                        </div>
+                    `;
+                    carouselTrack.appendChild(slideEl);
+
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = `h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-sunset' : 'w-2 bg-white/60 hover:bg-white'}`;
+                    dot.setAttribute('aria-label', `Ir para slide ${i + 1}`);
+                    dot.addEventListener('click', () => goToSlide(i));
+                    carouselDots.appendChild(dot);
+                });
+
+                const goToSlide = (idx) => {
+                    carouselIndex = (idx + CAROUSEL_DATA.length) % CAROUSEL_DATA.length;
+                    carouselTrack.style.transform = `translateX(-${carouselIndex * 100}%)`;
+                    carouselDots.querySelectorAll('button').forEach((d, i) => {
+                        d.className = `h-2 rounded-full transition-all duration-300 ${i === carouselIndex ? 'w-6 bg-sunset' : 'w-2 bg-white/60 hover:bg-white'}`;
+                    });
+                };
+
+                const startCarousel = () => {
+                    stopCarousel();
+                    carouselTimer = setInterval(() => goToSlide(carouselIndex + 1), CAROUSEL_CONFIG.autoPlayIntervalMs);
+                };
+                const stopCarousel = () => {
+                    if (carouselTimer) clearInterval(carouselTimer);
+                };
+
+                document.getElementById('carousel-prev')?.addEventListener('click', () => { goToSlide(carouselIndex - 1); startCarousel(); });
+                document.getElementById('carousel-next')?.addEventListener('click', () => { goToSlide(carouselIndex + 1); startCarousel(); });
+                carouselEl.addEventListener('mouseenter', stopCarousel);
+                carouselEl.addEventListener('mouseleave', startCarousel);
+
+                startCarousel();
+            }
+
+            const drinksGrid = document.getElementById('drinks-grid');
+
+            // Renderizar os cards de drinks
+            drinksData.forEach((drink, idx) => {
+                const card = document.createElement('article');
+                card.className = 'drink-card reveal group cursor-pointer bg-cream rounded-3xl overflow-hidden border border-sage/10 flex flex-col';
+                card.dataset.category = drink.category;
+                card.style.transitionDelay = `${(idx % 3) * 80}ms`;
+
+                card.innerHTML = `
+                    <div class="img-zoom-container aspect-[4/3] w-full bg-cream-dark relative">
+                        <img 
+                            src="${drink.image}" 
+                            alt="${drink.name}"
+                            class="w-full h-full object-cover"
+                            loading="lazy"
+                            onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=${encodeURIComponent(drink.name)}'"
+                        >
+                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-display font-bold text-sage shadow-sm">
+                            ${drink.categoryLabel}
+                        </span>
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <h3 class="font-display font-bold text-xl text-sage group-hover:text-terracotta transition-colors">
+                            ${drink.name}
+                        </h3>
+                        <p class="mt-2 text-sm text-ink/75 leading-relaxed flex-grow">
+                            ${drink.ingredients}
+                        </p>
+                        <div class="mt-4 pt-4 border-t border-sage/10 flex items-center justify-between text-xs font-display font-semibold text-terracotta">
+                            <span>Ver detalhes</span>
+                            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => openModal(drink));
+                drinksGrid.appendChild(card);
+            });
+
+            // Filtros do cardápio
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.dataset.filter;
+                    const cards = document.querySelectorAll('.drink-card');
+
+                    cards.forEach(card => {
+                        if (filter === 'todos' || card.dataset.category === filter) {
+                            card.classList.remove('hidden-card');
+                            requestAnimationFrame(() => {
+                                card.classList.add('active');
+                            });
+                        } else {
+                            card.classList.add('hidden-card');
+                        }
+                    });
+                });
+            });
+
+            // IntersectionObserver para animações de Scroll Reveal
+            const observerOptions = {
+                threshold: 0.12,
+                rootMargin: '0px 0px -40px 0px'
+            };
+
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+            // Navbar Glassmorphism ao rolar
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 30) {
+                    navbar.classList.add('navbar-scrolled');
+                    navbar.classList.remove('py-4');
+                    navbar.classList.add('py-2.5');
+                } else {
+                    navbar.classList.remove('navbar-scrolled');
+                    navbar.classList.add('py-4');
+                    navbar.classList.remove('py-2.5');
+                }
+            }, { passive: true });
+
+            // Parallax sutil nos elementos decorativos e imagem Hero
+            const parallaxEls = document.querySelectorAll('.parallax-el');
+            window.addEventListener('scroll', () => {
+                const scrollY = window.scrollY;
+                parallaxEls.forEach(el => {
+                    const speed = parseFloat(el.dataset.speed) || 0.05;
+                    el.style.transform = `translateY(${scrollY * speed}px)`;
+                });
+            }, { passive: true });
+
+            // Menu Mobile Toggle
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const iconOpen = document.getElementById('menu-icon-open');
+            const iconClose = document.getElementById('menu-icon-close');
+            let isMenuOpen = false;
+
+            const toggleMenu = () => {
+                isMenuOpen = !isMenuOpen;
+                if (isMenuOpen) {
+                    mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
+                    iconOpen.classList.add('hidden');
+                    iconClose.classList.remove('hidden');
+                } else {
+                    mobileMenu.style.maxHeight = '0px';
+                    iconOpen.classList.remove('hidden');
+                    iconClose.classList.add('hidden');
+                }
+            };
+
+            mobileBtn.addEventListener('click', toggleMenu);
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (isMenuOpen) toggleMenu();
+                });
+            });
+
+            // Modal de Detalhe do Drink
+            const modal = document.getElementById('drink-modal');
+            const modalBackdrop = document.getElementById('modal-backdrop');
+            const modalContent = document.getElementById('modal-content');
+            const modalClose = document.getElementById('modal-close');
+            const modalCta = document.getElementById('modal-cta');
+            let currentModalDrink = null;
+            let modalFromWizard = false;
+
+            function openModal(drink, fromWizard = false) {
+                currentModalDrink = drink;
+                modalFromWizard = fromWizard;
+
+                document.getElementById('modal-img').src = drink.image;
+                document.getElementById('modal-img').alt = drink.name;
+                document.getElementById('modal-category').textContent = drink.categoryLabel;
+                document.getElementById('modal-title').textContent = drink.name;
+                document.getElementById('modal-ingredients').textContent = drink.ingredients;
+                modalCta.textContent = fromWizard ? 'Quero este drink' : 'Quero este drink no orçamento';
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+
+                requestAnimationFrame(() => {
+                    modalBackdrop.classList.remove('opacity-0');
+                    modalContent.classList.remove('opacity-0', 'scale-95');
+                    modalContent.classList.add('opacity-100', 'scale-100');
+                });
+            }
+
+            function closeModal() {
+                modalBackdrop.classList.add('opacity-0');
+                modalContent.classList.remove('opacity-100', 'scale-100');
+                modalContent.classList.add('opacity-0', 'scale-95');
+                if (wizardModal.classList.contains('hidden')) {
+                    document.body.style.overflow = '';
+                }
+
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }, 300);
+            }
+
+            modalClose.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', closeModal);
+            modalCta.addEventListener('click', () => {
+                if (currentModalDrink) {
+                    if (!wizardState.drinks.includes(currentModalDrink.id)) {
+                        wizardState.drinks.push(currentModalDrink.id);
+                    }
+                    syncWizardDrinkCards();
+                }
+                closeModal();
+                if (!modalFromWizard) {
+                    openWizardModal();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!modal.classList.contains('hidden')) closeModal();
+                    else if (!wizardModal.classList.contains('hidden')) closeWizardModal();
+                }
+            });
+
+            // =========================================================================
+            // MODAL DO ORÇAMENTO ONLINE (WIZARD DE 8 PASSOS)
+            // =========================================================================
+            const wizardModal = document.getElementById('wizard-modal');
+            const wizardModalBackdrop = document.getElementById('wizard-modal-backdrop');
+            const wizardModalContent = document.getElementById('wizard-modal-content');
+            const wizardModalClose = document.getElementById('wizard-modal-close');
+
+            function openWizardModal() {
+                wizardModal.classList.remove('hidden');
+                wizardModal.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+                requestAnimationFrame(() => {
+                    wizardModalBackdrop.classList.remove('opacity-0');
+                    wizardModalContent.classList.remove('opacity-0', 'scale-95');
+                    wizardModalContent.classList.add('opacity-100', 'scale-100');
+                });
+            }
+
+            function closeWizardModal() {
+                wizardModalBackdrop.classList.add('opacity-0');
+                wizardModalContent.classList.remove('opacity-100', 'scale-100');
+                wizardModalContent.classList.add('opacity-0', 'scale-95');
+                document.body.style.overflow = '';
+                setTimeout(() => {
+                    wizardModal.classList.add('hidden');
+                    wizardModal.classList.remove('flex');
+                }, 300);
+            }
+
+            document.querySelectorAll('[data-open-wizard]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (isMenuOpen) toggleMenu();
+                    openWizardModal();
+                });
+            });
+            wizardModalClose.addEventListener('click', closeWizardModal);
+            wizardModalBackdrop.addEventListener('click', closeWizardModal);
+
+            const totalSteps = 8;
+            let currentStep = 1;
+            const wizardState = {
+                data: '',
+                hora: '17:00',
+                horas: 4,
+                convidados: 80,
+                cidade: 'Natal',
+                bairroNome: 'Alecrim',
+                rua: '',
+                km: 1,
+                copo: 'vidro',
+                drinks: drinksData.map(d => d.id) // Todos selecionados inicialmente
+            };
+
+            const steps = document.querySelectorAll('.wizard-step');
+            const progressBar = document.getElementById('wizard-progress-bar');
+            const stepLabel = document.getElementById('wizard-step-label');
+            const percentLabel = document.getElementById('wizard-percent-label');
+            const prevBtn = document.getElementById('wizard-prev');
+            const nextBtn = document.getElementById('wizard-next');
+            const errorBox = document.getElementById('wizard-error');
+
+            // Renderizar cards de drinks no Passo 7 com botão "Mais detalhes"
+            const wizardDrinksGrid = document.getElementById('wizard-drinks-grid');
+            const syncWizardDrinkCards = () => {
+                wizardDrinksGrid.querySelectorAll('.wizard-drink-card').forEach(card => {
+                    const id = parseInt(card.dataset.drinkId, 10);
+                    card.classList.toggle('selected', wizardState.drinks.includes(id));
+                });
+            };
+
+            drinksData.forEach(drink => {
+                const card = document.createElement('div');
+                card.className = 'wizard-drink-card selected text-left p-3.5 rounded-2xl border-2 border-sage/15 bg-white hover:border-sunset transition-all flex flex-col gap-2.5 cursor-pointer';
+                card.dataset.drinkId = drink.id;
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <img src="${drink.image}" alt="${drink.name}" class="w-12 h-12 rounded-xl object-cover flex-shrink-0" onerror="this.src='https://placehold.co/100x100/3A5A51/FBF8F3?text=084'">
+                        <div class="flex-grow min-w-0">
+                            <p class="font-display font-bold text-sm text-sage truncate">${drink.name}</p>
+                            <p class="text-[11px] text-ink/60 truncate">${drink.categoryLabel}</p>
+                        </div>
+                        <span class="drink-check w-6 h-6 rounded-full border-2 border-sage/25 flex items-center justify-center flex-shrink-0 text-xs font-bold transition-colors">✓</span>
+                    </div>
+                    <button type="button" class="btn-drink-details w-full py-1.5 rounded-xl bg-cream hover:bg-sage hover:text-cream text-sage text-xs font-display font-semibold transition-colors">
+                        Mais detalhes
+                    </button>
+                `;
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('.btn-drink-details')) return;
+                    const id = drink.id;
+                    if (wizardState.drinks.includes(id)) {
+                        wizardState.drinks = wizardState.drinks.filter(d => d !== id);
+                    } else {
+                        wizardState.drinks.push(id);
+                    }
+                    syncWizardDrinkCards();
+                });
+                card.querySelector('.btn-drink-details').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openModal(drink, true);
+                });
+                wizardDrinksGrid.appendChild(card);
+            });
+
+            // Atualizar contagem dinâmica de barmans (Passo 4)
+            const convRange = document.getElementById('w-convidados-range');
+            const convInput = document.getElementById('w-convidados');
+            const barmansBadge = document.getElementById('w-barmans-badge');
+            const barmansText = document.getElementById('w-barmans-text');
+
+            const updateConvidados = (val) => {
+                const n = Math.max(10, parseInt(val, 10) || 10);
+                wizardState.convidados = n;
+                convInput.value = n;
+                convRange.value = Math.min(500, Math.max(20, n));
+                const barmans = Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarman));
+                barmansBadge.textContent = barmans;
+                barmansText.textContent = barmans === 1 ? '1 barman' : `${barmans} barmans`;
+            };
+            convRange.addEventListener('input', (e) => updateConvidados(e.target.value));
+            convInput.addEventListener('input', (e) => updateConvidados(e.target.value));
+
+            // Duração (Passo 3)
+            const horasCustom = document.getElementById('w-horas-custom');
+            document.querySelectorAll('.duracao-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.duracao-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    const h = parseInt(btn.dataset.hours, 10);
+                    wizardState.horas = h;
+                    horasCustom.value = h;
+                });
+            });
+            horasCustom.addEventListener('input', (e) => {
+                const h = Math.max(2, parseInt(e.target.value, 10) || 2);
+                wizardState.horas = h;
+                document.querySelectorAll('.duracao-btn').forEach(b => {
+                    b.classList.toggle('selected', parseInt(b.dataset.hours, 10) === h);
+                });
+            });
+
+            // Frete / Localização Automática (Passo 5)
+            const cidadeSelect = document.getElementById('w-cidade');
+            const bairroSelect = document.getElementById('w-bairro-select');
+            const ruaInput = document.getElementById('w-rua');
+            const distPreview = document.getElementById('w-dist-preview');
+            const fretePreview = document.getElementById('w-frete-preview');
+            const formatBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+            const updateFreteAuto = () => {
+                const cidade = cidadeSelect.value;
+                const bairro = bairroSelect.value;
+                const km = (DISTANCIAS_BAIRROS[cidade] && DISTANCIAS_BAIRROS[cidade][bairro]) || 10;
+                wizardState.cidade = cidade;
+                wizardState.bairroNome = bairro;
+                wizardState.km = km;
+                const frete = Math.ceil(km / 10) * CONFIG_PRECOS.fretePorCada10Km;
+                distPreview.textContent = `~ ${km} km`;
+                fretePreview.textContent = formatBRL(frete);
+            };
+
+            const populateBairros = (cidade) => {
+                bairroSelect.innerHTML = '';
+                const bairros = Object.keys(DISTANCIAS_BAIRROS[cidade] || {}).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+                bairros.forEach(b => {
+                    const opt = document.createElement('option');
+                    opt.value = b;
+                    opt.textContent = b;
+                    bairroSelect.appendChild(opt);
+                });
+                updateFreteAuto();
+            };
+
+            cidadeSelect.addEventListener('change', () => populateBairros(cidadeSelect.value));
+            bairroSelect.addEventListener('change', updateFreteAuto);
+            populateBairros('Natal');
+
+            // Tipo de copos (Passo 6)
+            document.querySelectorAll('.copo-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.copo-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    wizardState.copo = btn.dataset.copo;
+                });
+            });
+
+            // Cálculo completo do orçamento
+            const calcularOrcamento = () => {
+                const n = wizardState.convidados;
+                const h = wizardState.horas;
+                const qtdDrinks = Math.max(1, wizardState.drinks.length);
+                const barmans = Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarman));
+                const barbacks = wizardState.copo === 'vidro' ? Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarback)) : 0;
+                const frete = Math.ceil(wizardState.km / 10) * CONFIG_PRECOS.fretePorCada10Km;
+
+                const custoInsumos = n * h * (CONFIG_PRECOS.insumoBasePorDrinkPorConvidadoHora * Math.min(qtdDrinks, 6) * 0.45 + 3.2);
+                const custoFrutasDescartaveis = n * CONFIG_PRECOS.frutasEDescartaveisPorConvidado;
+                const custoCopos = n * (wizardState.copo === 'vidro' ? CONFIG_PRECOS.custoLoucaVidroPorConvidado : CONFIG_PRECOS.custoCopoPlastico450mlPorConvidado);
+                const custoBarmans = barmans * h * CONFIG_PRECOS.maoDeObraBarmanPorHora;
+                const custoBarbacks = barbacks * h * CONFIG_PRECOS.maoDeObraBarbackPorHora;
+                const total = custoInsumos + custoFrutasDescartaveis + custoCopos + custoBarmans + custoBarbacks + frete;
+
+                return { barmans, barbacks, frete, custoInsumos, custoFrutasDescartaveis, custoCopos, custoBarmans, custoBarbacks, total };
+            };
+
+            const renderResumo = () => {
+                const calc = calcularOrcamento();
+                const drinksNomes = drinksData.filter(d => wizardState.drinks.includes(d.id)).map(d => d.name);
+                const dataFormatada = wizardState.data ? wizardState.data.split('-').reverse().join('/') : 'Não informada';
+                const copoLabel = wizardState.copo === 'vidro' ? 'Louça de vidro (sem custo de taça)' : 'Copos de plástico (450ml)';
+                const equipeLabel = calc.barbacks > 0
+                    ? `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'} + ${calc.barbacks} ${calc.barbacks === 1 ? 'barback' : 'barbacks'}`
+                    : `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'}`;
+
+                document.getElementById('wizard-summary-details').innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Data &amp; Início</span><strong class="text-sage">${dataFormatada} às ${wizardState.hora}</strong></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Duração &amp; Equipe</span><strong class="text-sage">${wizardState.horas}h • ${wizardState.convidados} pessoas (${equipeLabel})</strong></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Local &amp; Distância</span><strong class="text-sage">${wizardState.rua}, ${wizardState.bairroNome} - ${wizardState.cidade} (~${wizardState.km} km)</strong></div>
+                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Copos / Louça</span><strong class="text-sage">${copoLabel}</strong></div>
+                    <div class="sm:col-span-2 p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Drinks escolhidos (${drinksNomes.length})</span><strong class="text-sage">${drinksNomes.join(', ')}</strong></div>
+                `;
+
+                const barbackRow = calc.barbacks > 0
+                    ? `<div class="flex justify-between"><span>Barback(s) para recolha e lavagem (${calc.barbacks} × ${wizardState.horas}h × R$ 25)</span><span>${formatBRL(calc.custoBarbacks)}</span></div>`
+                    : '';
+
+                document.getElementById('wizard-price-breakdown').innerHTML = `
+                    <div class="flex justify-between"><span>Insumos de bebidas (${wizardState.convidados} pessoas × ${wizardState.horas}h)</span><span>${formatBRL(calc.custoInsumos)}</span></div>
+                    <div class="flex justify-between"><span>Frutas frescas, gelo e descartáveis</span><span>${formatBRL(calc.custoFrutasDescartaveis)}</span></div>
+                    <div class="flex justify-between"><span>${copoLabel}</span><span>${formatBRL(calc.custoCopos)}</span></div>
+                    <div class="flex justify-between"><span>Barman(s) (${calc.barmans} × ${wizardState.horas}h × R$ 25)</span><span>${formatBRL(calc.custoBarmans)}</span></div>
+                    ${barbackRow}
+                    <div class="flex justify-between"><span>Transporte / Frete (Alecrim → ${wizardState.bairroNome}, ~${wizardState.km} km)</span><span>${formatBRL(calc.frete)}</span></div>
+                `;
+                document.getElementById('wizard-total-price').textContent = formatBRL(calc.total);
+            };
+
+            const showStep = (step) => {
+                errorBox.classList.add('hidden');
+                steps.forEach(s => s.classList.toggle('active', parseInt(s.dataset.step, 10) === step));
+                const pct = Math.round((step / totalSteps) * 100);
+                progressBar.style.width = `${pct}%`;
+                stepLabel.textContent = `Passo ${step} de ${totalSteps}`;
+                percentLabel.textContent = `${pct}%`;
+                prevBtn.disabled = step === 1;
+                nextBtn.classList.toggle('hidden', step === totalSteps);
+                if (step === totalSteps) renderResumo();
+            };
+
+            const validateStep = (step) => {
+                if (step === 1) {
+                    const val = document.getElementById('w-data').value;
+                    if (!val) return 'Por favor, selecione a data do evento.';
+                    wizardState.data = val;
+                }
+                if (step === 2) {
+                    const val = document.getElementById('w-hora').value;
+                    if (!val) return 'Por favor, informe o horário de início.';
+                    wizardState.hora = val;
+                }
+                if (step === 5) {
+                    const rua = ruaInput.value.trim();
+                    if (!rua) return 'Por favor, informe a rua ou o nome do local do evento.';
+                    wizardState.rua = rua;
+                }
+                if (step === 7 && wizardState.drinks.length === 0) {
+                    return 'Selecione pelo menos 1 drink para compor o cardápio do seu evento.';
+                }
+                return null;
+            };
+
+            nextBtn.addEventListener('click', () => {
+                const err = validateStep(currentStep);
+                if (err) {
+                    errorBox.textContent = err;
+                    errorBox.classList.remove('hidden');
+                    return;
+                }
+                if (currentStep < totalSteps) {
+                    currentStep++;
+                    showStep(currentStep);
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentStep > 1) {
+                    currentStep--;
+                    showStep(currentStep);
+                }
+            });
+
+            // Gerar link e abrir WhatsApp
+            document.getElementById('btn-whatsapp-confirm').addEventListener('click', () => {
+                const calc = calcularOrcamento();
+                const drinksNomes = drinksData.filter(d => wizardState.drinks.includes(d.id)).map(d => d.name).join(', ');
+                const dataFormatada = wizardState.data ? wizardState.data.split('-').reverse().join('/') : '-';
+                const copoLabel = wizardState.copo === 'vidro' ? 'Louça de vidro' : 'Copos de plástico (450ml)';
+                const equipeLabel = calc.barbacks > 0
+                    ? `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'} + ${calc.barbacks} ${calc.barbacks === 1 ? 'barback' : 'barbacks'}`
+                    : `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'}`;
+
+                const msg = `Olá, *PIER 084 BAR*! 🍹\nAcabei de montar um orçamento online no site e gostaria de confirmar:\n\n` +
+                    `📅 *Data:* ${dataFormatada}\n` +
+                    `⏰ *Início:* ${wizardState.hora} (${wizardState.horas}h de serviço)\n` +
+                    `👥 *Convidados:* ${wizardState.convidados} pessoas (${equipeLabel})\n` +
+                    `📍 *Local:* ${wizardState.rua}, ${wizardState.bairroNome} - ${wizardState.cidade} (~${wizardState.km} km do Alecrim)\n` +
+                    `🥂 *Copos:* ${copoLabel}\n` +
+                    `🍸 *Drinks escolhidos:* ${drinksNomes}\n\n` +
+                    `💰 *Valor Estimado:* ${formatBRL(calc.total)}`;
+
+                const url = `https://wa.me/${CONFIG_PRECOS.whatsappNumero}?text=${encodeURIComponent(msg)}`;
+                window.open(url, '_blank', 'noopener,noreferrer');
+            });
+
+            showStep(1);
+        });
+    </script>
+</body>
+</html>
