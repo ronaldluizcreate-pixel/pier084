@@ -180,6 +180,11 @@
 </head>
 <body class="antialiased selection:bg-sunset/30 selection:text-sage-dark">
 
+    <!-- Faixa de Promoção (Controlada pelo gestor.html) -->
+    <div id="promo-banner" class="hidden fixed top-0 left-0 right-0 z-[55] bg-sage text-cream text-center text-xs sm:text-sm font-display font-semibold py-2 px-4 shadow-sm">
+        <span id="promo-banner-text"></span>
+    </div>
+
     <!-- ==================== 1. HEADER FIXO / NAVBAR ==================== -->
     <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 py-4">
         <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between">
@@ -980,6 +985,42 @@
                 subtitle: 'Balcão móvel e equipe especializada em Natal e região'
             }
         ];
+
+        // Sincronização automática com o gestor.html (via localStorage)
+        (function applyGestorData() {
+            try {
+                const raw = localStorage.getItem('pier084_site_data_v1');
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+
+                if (saved.precos) {
+                    Object.assign(CONFIG_PRECOS, saved.precos);
+                }
+                if (saved.carouselConfig && saved.carouselConfig.autoPlayIntervalMs) {
+                    CAROUSEL_CONFIG.autoPlayIntervalMs = saved.carouselConfig.autoPlayIntervalMs;
+                }
+                if (Array.isArray(saved.carousel) && saved.carousel.length > 0) {
+                    CAROUSEL_DATA.length = 0;
+                    saved.carousel.forEach(item => CAROUSEL_DATA.push(item));
+                }
+                if (Array.isArray(saved.drinks) && saved.drinks.length > 0) {
+                    drinksData.length = 0;
+                    saved.drinks.forEach(item => drinksData.push(item));
+                }
+                if (saved.promo && saved.promo.active && saved.promo.text) {
+                    const banner = document.getElementById('promo-banner');
+                    const bannerText = document.getElementById('promo-banner-text');
+                    const header = document.getElementById('navbar');
+                    if (banner && bannerText) {
+                        bannerText.textContent = saved.promo.text;
+                        banner.classList.remove('hidden');
+                        if (header) header.style.top = '36px';
+                    }
+                }
+            } catch (e) {
+                console.warn('Não foi possível aplicar dados do gestor:', e);
+            }
+        })();
 
         document.addEventListener('DOMContentLoaded', () => {
             // =========================================================================
