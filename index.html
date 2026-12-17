@@ -13,6 +13,8 @@
 
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -992,7 +994,8 @@
             }
         ];
 
-        // Dados do Carrossel Paisagem (controlados pelo gestor.html)
+        // Fotos padrão do Carrossel Paisagem (editáveis pelo gestor.html / Supabase)
+        let carouselIntervalMs = 4500;
         let carouselData = [
             {
                 src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
@@ -1010,12 +1013,46 @@
                 subtitle: 'Balcão móvel e equipe especializada em Natal e região'
             }
         ];
-        let carouselIntervalMs = 4500;
-        let promoConfig = { active: false, text: '' };
 
-        // Carrega configurações salvas no gestor.html (localStorage)
+        // Faixa de promoção padrão (editável pelo gestor.html / Supabase)
+        let promoConfig = {
+            active: false,
+            text: ''
+        };
+
+        // Carrega configurações salvas no Supabase (em tempo real) ou no gestor.html (localStorage)
         const STORAGE_KEY = 'pier084_site_data_v1';
-        function loadManagerOverrides() {
+        const SUPABASE_URL = 'https://mjczcycnolipfwmgcboz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_A2VOrH1CRd-dg1b04Wb76Q_QHJ3LSZ6';
+        const supabaseClient = (SUPABASE_URL.includes('supabase.co') && !SUPABASE_URL.includes('SEU-PROJETO'))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        async function loadManagerOverrides() {
+            // 1. Tenta carregar do Supabase (atualiza para todos os visitantes)
+            if (supabaseClient) {
+                try {
+                    const { data: row, error } = await supabaseClient
+                        .from('site_config')
+                        .select('data')
+                        .eq('id', 1)
+                        .single();
+
+                    if (!error && row && row.data && Object.keys(row.data).length > 0) {
+                        const parsed = row.data;
+                        if (parsed.precos) Object.assign(CONFIG_PRECOS, parsed.precos);
+                        if (Array.isArray(parsed.drinks) && parsed.drinks.length) drinksData = parsed.drinks;
+                        if (Array.isArray(parsed.carousel) && parsed.carousel.length) carouselData = parsed.carousel;
+                        if (parsed.carouselConfig?.autoPlayIntervalMs) carouselIntervalMs = parsed.carouselConfig.autoPlayIntervalMs;
+                        if (parsed.promo) promoConfig = parsed.promo;
+                        return;
+                    }
+                } catch (err) {
+                    console.warn('Não foi possível carregar dados do Supabase:', err);
+                }
+            }
+
+            // 2. Fallback: localStorage
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
@@ -1348,8 +1385,8 @@
         }
 
         // ==================== INICIALIZAÇÃO GERAL ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            loadManagerOverrides();
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadManagerOverrides();
 
             // Faixa de promoção (gestor.html)
             if (promoConfig.active && promoConfig.text) {
