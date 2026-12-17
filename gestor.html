@@ -80,7 +80,7 @@
                 <span class="hidden w-10 h-10 rounded-full bg-sunset text-cream font-display font-extrabold text-xs flex items-center justify-center">084</span>
                 <div>
                     <h1 class="font-display font-extrabold text-lg sm:text-xl text-sage leading-tight">Painel Gestor <span class="text-sunset">Pier 084</span></h1>
-                    <p class="text-xs text-ink/65">Controle de preços, lotes de drinks, carrossel, cardápio e promoções</p>
+                    <p class="text-xs text-ink/65">Controle de preços, lotes de drinks, carrossel, cardápio, estrutura e promoções</p>
                 </div>
             </div>
 
@@ -117,6 +117,9 @@
             </button>
             <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="cardapio">
                 🍸 Cardápio &amp; Lotes
+            </button>
+            <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="estrutura">
+                🏛️ Nosso Padrão
             </button>
             <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="promocao">
                 🎉 Faixa de Promoção
@@ -251,7 +254,16 @@
             <div id="drinks-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
-        <!-- ========== ABA 4: FAIXA DE PROMOÇÃO ========== -->
+        <!-- ========== ABA 4: NOSSO PADRÃO (ESTRUTURA & MATERIAIS) ========== -->
+        <section id="tab-estrutura" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="mb-6">
+                <h2 class="font-display font-extrabold text-2xl text-sage">Seção "Nosso Padrão" (Estrutura &amp; Materiais)</h2>
+                <p class="text-sm text-ink/70 mt-1">Troque as fotos dos 4 cards de estrutura (Balcão, Taças, Utensílios e Insumos) com compressão automática.</p>
+            </div>
+            <div id="estrutura-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========== ABA 5: FAIXA DE PROMOÇÃO ========== -->
         <section id="tab-promocao" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
             <div class="mb-6">
                 <h2 class="font-display font-extrabold text-2xl text-sage">Faixa de Promoção no Topo do Site</h2>
@@ -341,7 +353,13 @@
             promo: {
                 active: false,
                 text: '🔥 10% OFF para eventos fechados neste mês!'
-            }
+            },
+            estrutura: [
+                { id: 1, label: '01 • Estação', title: 'Balcão de Bar Móvel', image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80' },
+                { id: 2, label: '02 • Taçaria', title: 'Taças de Cristal', image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80' },
+                { id: 3, label: '03 • Ferramentas', title: 'Utensílios Profissionais', image: 'https://images.unsplash.com/photo-1575037614876-c38a4d44f5b8?auto=format&fit=crop&w=800&q=80' },
+                { id: 4, label: '04 • Frescor', title: 'Insumos & Guarnições', image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80' }
+            ]
         };
 
         const CATEGORY_LABELS = {
@@ -373,7 +391,8 @@
                             drinks: Array.isArray(parsed.drinks)
                                 ? parsed.drinks.map(d => ({ custoPorLote30: 100.00, pessoasPorLote: 30, kitDescricao: '', ...d }))
                                 : DEFAULT_DATA.drinks,
-                            promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) }
+                            promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) },
+                            estrutura: Array.isArray(parsed.estrutura) && parsed.estrutura.length ? parsed.estrutura : DEFAULT_DATA.estrutura
                         };
                         return;
                     }
@@ -400,7 +419,8 @@
                                 ...d
                             }))
                             : DEFAULT_DATA.drinks,
-                        promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) }
+                        promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) },
+                        estrutura: Array.isArray(parsed.estrutura) && parsed.estrutura.length ? parsed.estrutura : DEFAULT_DATA.estrutura
                     };
                 }
             } catch (e) {
@@ -637,6 +657,54 @@
             });
         }
 
+        function renderEstrutura() {
+            const list = document.getElementById('estrutura-list');
+            if (!list) return;
+            list.innerHTML = '';
+
+            state.estrutura.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-cream border border-sage/15 flex flex-col gap-3';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-24 aspect-[4/3] rounded-xl overflow-hidden bg-cream-dark flex-shrink-0 border border-sage/10">
+                            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/320x240/3A5A51/FBF8F3?text=084'">
+                        </div>
+                        <div class="flex-grow min-w-0">
+                            <span class="text-[10px] font-display font-bold uppercase tracking-wider text-sunset">${item.label}</span>
+                            <h4 class="font-display font-bold text-base text-sage">${item.title}</h4>
+                            <p class="text-[11px] text-ink/60 mt-1">Proporção ideal: 4:3 (paisagem)</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" data-est-img="${idx}" value="${item.image || ''}" placeholder="URL da imagem" class="flex-grow min-w-[160px] px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                        <label class="px-3 py-1.5 rounded-lg bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
+                            Subir Foto
+                            <input type="file" accept="image/*" data-est-file="${idx}" class="hidden">
+                        </label>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            list.querySelectorAll('[data-est-img]').forEach(el => {
+                el.addEventListener('input', e => {
+                    state.estrutura[e.target.dataset.estImg].image = e.target.value.trim();
+                    renderEstrutura();
+                });
+            });
+
+            list.querySelectorAll('[data-est-file]').forEach(el => {
+                el.addEventListener('change', e => {
+                    const idx = e.target.dataset.estFile;
+                    readImageFile(e.target.files[0], (dataUrl) => {
+                        state.estrutura[idx].image = dataUrl;
+                        renderEstrutura();
+                    }, 800, 0.72);
+                });
+            });
+        }
+
         function renderPromo() {
             document.getElementById('promo-active').checked = !!state.promo.active;
             document.getElementById('promo-text').value = state.promo.text || '';
@@ -678,6 +746,7 @@
             renderPrecos();
             renderCarousel();
             renderDrinks();
+            renderEstrutura();
             renderPromo();
 
             // Troca de abas
@@ -740,6 +809,7 @@
                 renderPrecos();
                 renderCarousel();
                 renderDrinks();
+                renderEstrutura();
                 renderPromo();
                 showToast('Padrões originais restaurados.');
             });
@@ -775,11 +845,13 @@
                             heroImage: imported.heroImage || DEFAULT_DATA.heroImage,
                             carousel: Array.isArray(imported.carousel) ? imported.carousel : DEFAULT_DATA.carousel,
                             drinks: Array.isArray(imported.drinks) ? imported.drinks : DEFAULT_DATA.drinks,
-                            promo: { ...DEFAULT_DATA.promo, ...(imported.promo || {}) }
+                            promo: { ...DEFAULT_DATA.promo, ...(imported.promo || {}) },
+                            estrutura: Array.isArray(imported.estrutura) && imported.estrutura.length ? imported.estrutura : DEFAULT_DATA.estrutura
                         };
                         renderPrecos();
                         renderCarousel();
                         renderDrinks();
+                        renderEstrutura();
                         renderPromo();
                         showToast('Arquivo JSON importado com sucesso! Clique em Salvar.');
                     } catch {
