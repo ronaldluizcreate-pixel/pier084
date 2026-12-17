@@ -78,7 +78,7 @@
                 <span class="hidden w-10 h-10 rounded-full bg-sunset text-cream font-display font-extrabold text-xs flex items-center justify-center">084</span>
                 <div>
                     <h1 class="font-display font-extrabold text-lg sm:text-xl text-sage leading-tight">Painel Gestor <span class="text-sunset">Pier 084</span></h1>
-                    <p class="text-xs text-ink/65">Controle de preços, carrossel, cardápio e promoções</p>
+                    <p class="text-xs text-ink/65">Controle de preços, lotes de drinks, carrossel, cardápio e promoções</p>
                 </div>
             </div>
 
@@ -108,24 +108,29 @@
         <!-- Navegação por Abas -->
         <div class="flex flex-wrap items-center gap-2 mb-8">
             <button type="button" class="tab-btn active px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="precos">
-                💰 Preços &amp; WhatsApp
+                💰 Preços &amp; Orçamento
             </button>
             <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="carrossel">
                 🖼️ Carrossel Paisagem
             </button>
             <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="cardapio">
-                🍸 Cardápio de Drinks
+                🍸 Cardápio &amp; Lotes
             </button>
             <button type="button" class="tab-btn px-5 py-2.5 rounded-full bg-white border border-sage/15 text-sage font-display font-semibold text-sm transition-all" data-tab="promocao">
                 🎉 Faixa de Promoção
             </button>
         </div>
 
-        <!-- ========== ABA 1: PREÇOS & WHATSAPP ========== -->
+        <!-- ========== ABA 1: PREÇOS & ORÇAMENTO ========== -->
         <section id="tab-precos" class="panel-section active bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
-            <div class="mb-6">
-                <h2 class="font-display font-extrabold text-2xl text-sage">Configurações de Preços e Orçamento</h2>
-                <p class="text-sm text-ink/70 mt-1">Esses valores alimentam automaticamente a calculadora de orçamento do site.</p>
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Configurações de Preços e Orçamento</h2>
+                    <p class="text-sm text-ink/70 mt-1">Todos os parâmetros da nova lógica (gelo em caixas, descartáveis, equipe, frete e margem de lucro).</p>
+                </div>
+                <button type="button" id="btn-reset-defaults" class="px-4 py-2 rounded-full border border-terracotta/30 bg-terracotta/10 text-terracotta font-display font-bold text-xs hover:bg-terracotta hover:text-white transition-colors">
+                    Restaurar Padrões
+                </button>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -135,100 +140,103 @@
                     <span class="text-[11px] text-ink/55">Ex: 5584999999999</span>
                 </div>
                 <div>
-                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Insumo Base / Drink / Pessoa / Hora (R$)</label>
-                    <input type="number" step="0.05" id="cfg-insumo" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Convidados por Lote de Drink</label>
+                    <input type="number" step="5" min="1" id="cfg-conv-lote" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <span class="text-[11px] text-ink/55">Padrão: 30 (50 = 2 lotes, 100 = 3 lotes)</span>
                 </div>
                 <div>
-                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Frutas, Gelo &amp; Descartáveis / Pessoa (R$)</label>
-                    <input type="number" step="0.10" id="cfg-frutas" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Margem de Lucro (%)</label>
+                    <input type="number" step="1" min="0" id="cfg-margem" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <span class="text-[11px] text-ink/55">Padrão: 40% sobre o custo operacional</span>
                 </div>
+
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Preço do Saco de Gelo (R$)</label>
+                    <input type="number" step="0.50" min="0" id="cfg-preco-gelo" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Sacos por Caixa de Gelo</label>
+                    <input type="number" step="1" min="1" id="cfg-sacos-caixa" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <span class="text-[11px] text-ink/55">Padrão: 6 sacos/caixa (R$ 48,00/caixa)</span>
+                </div>
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Canudos / Pessoa (R$)</label>
+                    <input type="number" step="0.10" min="0" id="cfg-canudos" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+
                 <div>
                     <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Copo de Plástico 450ml / Pessoa (R$)</label>
-                    <input type="number" step="0.10" id="cfg-copo-plastico" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <input type="number" step="0.10" min="0" id="cfg-copo-plastico" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Hora do Barman (R$)</label>
-                    <input type="number" step="1" id="cfg-barman-hora" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <input type="number" step="1" min="0" id="cfg-barman-hora" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Hora do Barback (R$)</label>
-                    <input type="number" step="1" id="cfg-barback-hora" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <input type="number" step="1" min="0" id="cfg-barback-hora" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
+
                 <div>
                     <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Convidados por 1 Barman</label>
-                    <input type="number" step="5" id="cfg-conv-barman" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <input type="number" step="5" min="1" id="cfg-conv-barman" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Convidados por 1 Barback (Vidro)</label>
-                    <input type="number" step="10" id="cfg-conv-barback" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <input type="number" step="10" min="1" id="cfg-conv-barback" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
                 <div>
                     <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Frete a cada 10 km (R$)</label>
-                    <input type="number" step="5" id="cfg-frete-10km" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                    <input type="number" step="5" min="0" id="cfg-frete-10km" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
-            </div>
-
-            <div class="mt-8 pt-6 border-t border-sage/10 flex flex-wrap items-center justify-between gap-4">
-                <button type="button" id="btn-reset-defaults" class="px-5 py-2.5 rounded-full border border-terracotta/40 text-terracotta font-display font-semibold text-xs hover:bg-terracotta hover:text-white transition-colors">
-                    Restaurar Padrões Originais
-                </button>
-                <p class="text-xs text-ink/60">Dica: clique em <strong>Salvar Alterações</strong> no topo para aplicar no navegador.</p>
             </div>
         </section>
 
         <!-- ========== ABA 2: CARROSSEL PAISAGEM ========== -->
         <section id="tab-carrossel" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
-                    <h2 class="font-display font-extrabold text-2xl text-sage">Carrossel de Fotos (Paisagem)</h2>
-                    <p class="text-sm text-ink/70 mt-1">Adicione fotos do seu dispositivo ou cole o link de uma imagem em formato 16:9.</p>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Carrossel de Fotos Paisagem</h2>
+                    <p class="text-sm text-ink/70 mt-1">Adicione fotos do seu dispositivo ou via URL para exibir no topo do site.</p>
                 </div>
-                <button type="button" id="btn-add-slide" class="px-5 py-2.5 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-sunset transition-colors">
-                    + Adicionar Slide
-                </button>
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-xs text-ink/70">
+                        <label for="cfg-carousel-interval" class="font-display font-bold text-sage">Tempo (ms):</label>
+                        <input type="number" step="500" min="1500" id="cfg-carousel-interval" class="w-24 px-3 py-2 rounded-xl bg-cream border border-sage/15 outline-none text-xs font-semibold">
+                    </div>
+                    <button type="button" id="btn-add-slide" class="px-5 py-2.5 rounded-full bg-sunset text-cream font-display font-bold text-xs sm:text-sm hover:bg-terracotta-deep transition-colors">
+                        + Adicionar Slide
+                    </button>
+                </div>
             </div>
-
-            <div class="mb-6 max-w-xs">
-                <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Tempo de troca automática (ms)</label>
-                <input type="number" step="500" min="1500" id="cfg-carousel-interval" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
-            </div>
-
-            <div id="carousel-list" class="space-y-4">
-                <!-- Preenchido via JS -->
-            </div>
+            <div id="carousel-list" class="space-y-4"></div>
         </section>
 
-        <!-- ========== ABA 3: CARDÁPIO DE DRINKS ========== -->
+        <!-- ========== ABA 3: CARDÁPIO & LOTES ========== -->
         <section id="tab-cardapio" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
-                    <h2 class="font-display font-extrabold text-2xl text-sage">Cardápio de Drinks</h2>
-                    <p class="text-sm text-ink/70 mt-1">Edite os drinks existentes, troque fotos ou adicione novas criações ao site.</p>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Cardápio &amp; Custo por Lote</h2>
+                    <p class="text-sm text-ink/70 mt-1">Edite ingredientes, fotos, categoria e o custo fixo do kit de cada drink (por lote de convidados).</p>
                 </div>
-                <button type="button" id="btn-add-drink" class="px-5 py-2.5 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-sunset transition-colors">
-                    + Adicionar Drink
+                <button type="button" id="btn-add-drink" class="px-5 py-2.5 rounded-full bg-sunset text-cream font-display font-bold text-xs sm:text-sm hover:bg-terracotta-deep transition-colors">
+                    + Novo Drink
                 </button>
             </div>
-
-            <div id="drinks-list" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <!-- Preenchido via JS -->
-            </div>
+            <div id="drinks-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
         </section>
 
         <!-- ========== ABA 4: FAIXA DE PROMOÇÃO ========== -->
         <section id="tab-promocao" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
             <div class="mb-6">
-                <h2 class="font-display font-extrabold text-2xl text-sage">Faixa de Promoção no Topo</h2>
-                <p class="text-sm text-ink/70 mt-1">Ative um aviso promocional que aparece em destaque na página inicial do site.</p>
+                <h2 class="font-display font-extrabold text-2xl text-sage">Faixa de Promoção no Topo do Site</h2>
+                <p class="text-sm text-ink/70 mt-1">Ative uma mensagem promocional para destacar condições especiais aos visitantes.</p>
             </div>
 
             <div class="space-y-5 max-w-2xl">
-                <label class="flex items-center gap-3 p-4 rounded-2xl bg-cream border border-sage/15 cursor-pointer">
+                <label class="inline-flex items-center gap-3 cursor-pointer">
                     <input type="checkbox" id="promo-active" class="w-5 h-5 accent-[#E67E45] rounded">
-                    <div>
-                        <span class="font-display font-bold text-sage text-sm block">Ativar faixa de promoção no site</span>
-                        <span class="text-xs text-ink/65">Quando marcada, a barra aparece acima do cabeçalho no index.html.</span>
-                    </div>
+                    <span class="font-display font-bold text-sage text-sm">Exibir faixa de promoção no site</span>
                 </label>
 
                 <div>
@@ -236,9 +244,11 @@
                     <input type="text" id="promo-text" placeholder="Ex: 🔥 10% OFF para eventos fechados neste mês!" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
                 </div>
 
-                <div class="p-4 rounded-2xl bg-sage text-cream text-center text-sm font-display font-semibold">
-                    <span class="text-[11px] uppercase tracking-widest text-sunset-light block mb-1">Prévia da Barra</span>
-                    <span id="promo-preview">🔥 10% OFF para eventos fechados neste mês!</span>
+                <div>
+                    <span class="block text-xs font-display font-bold uppercase tracking-wider text-ink/60 mb-2">Pré-visualização</span>
+                    <div id="promo-preview" class="rounded-xl bg-sage text-cream text-center text-xs sm:text-sm font-display font-semibold py-2.5 px-4 shadow-sm">
+                        Sua mensagem promocional aparecerá aqui
+                    </div>
                 </div>
             </div>
         </section>
@@ -251,15 +261,18 @@
         const DEFAULT_DATA = {
             precos: {
                 whatsappNumero: '5584999999999',
-                insumoBasePorDrinkPorConvidadoHora: 2.35,
-                frutasEDescartaveisPorConvidado: 8.50,
+                convidadosPorLoteDrink: 30,
+                precoSacoGelo: 8.00,
+                sacosPorCaixaGelo: 6,
+                canudosPorConvidado: 0.50,
                 custoLoucaVidroPorConvidado: 0.00,
                 custoCopoPlastico450mlPorConvidado: 4.50,
                 maoDeObraBarmanPorHora: 25.00,
                 maoDeObraBarbackPorHora: 25.00,
                 convidadosPorBarman: 50,
                 convidadosPorBarback: 100,
-                fretePorCada10Km: 100.00
+                fretePorCada10Km: 100.00,
+                margemLucroPercentual: 40
             },
             carouselConfig: {
                 autoPlayIntervalMs: 4500
@@ -282,15 +295,15 @@
                 }
             ],
             drinks: [
-                { id: 1, name: 'Aperol Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', ingredients: 'Aperol, espumante, água com gás e laranja.', image: 'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=800&q=80' },
-                { id: 2, name: 'Ramazzotti Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', ingredients: 'Ramazzotti Rosato, espumante e água com gás.', image: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=800&q=80' },
-                { id: 3, name: 'Mojito', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Rum branco, hortelã, limão, açúcar e água com gás.', image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80' },
-                { id: 4, name: 'Fitzgerald', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Gin, limão siciliano, xarope de açúcar e Angostura.', image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80' },
-                { id: 5, name: 'Caipirinha', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Cachaça, limão fresco e açúcar. Variações com frutas da estação.', image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80' },
-                { id: 6, name: 'Caipiroska', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', ingredients: 'Vodka, limão fresco e açúcar, para realçar a fruta.', image: 'https://images.unsplash.com/photo-1556679344-c7306c1976bc?auto=format&fit=crop&w=800&q=80' },
-                { id: 7, name: 'Sex on the Beach', category: 'tropicais', categoryLabel: 'Tropical', ingredients: 'Vodka, licor de pêssego, suco de laranja e groselha ou cranberry.', image: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=800&q=80' },
-                { id: 8, name: 'Piña Colada', category: 'tropicais', categoryLabel: 'Tropical', ingredients: 'Rum, leite de coco e suco de abacaxi.', image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80' },
-                { id: 9, name: 'Negroni', category: 'classicos', categoryLabel: 'Clássico Intenso', ingredients: 'Gin, Campari e vermute tinto, finalizado com casca de laranja.', image: 'https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?auto=format&fit=crop&w=800&q=80' }
+                { id: 1, name: 'Aperol Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', custoPorLote30: 170.00, pessoasPorLote: 30, kitDescricao: '1 Aperol (R$58) + 3 espumantes brut (R$99) + 2 águas com gás (R$6)', ingredients: 'Aperol, espumante, água com gás e laranja.', image: 'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=800&q=80' },
+                { id: 2, name: 'Ramazzotti Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', custoPorLote30: 190.00, pessoasPorLote: 30, kitDescricao: '1 Ramazzotti Rosato (R$85) + 3 espumantes brut (R$99) + 2 águas com gás (R$6)', ingredients: 'Ramazzotti Rosato, espumante e água com gás.', image: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=800&q=80' },
+                { id: 3, name: 'Mojito', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 107.00, pessoasPorLote: 30, kitDescricao: '2 Rum branco (R$80) + 6 águas com gás (R$18) + açúcar/xarope (R$9)', ingredients: 'Rum branco, hortelã, limão, açúcar e água com gás.', image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80' },
+                { id: 4, name: 'Fitzgerald', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 110.00, pessoasPorLote: 30, kitDescricao: '1 Gin (R$75) + xarope de açúcar (R$15) + dose de Angostura (R$20)', ingredients: 'Gin, limão siciliano, xarope de açúcar e Angostura.', image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80' },
+                { id: 5, name: 'Caipirinha', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 70.00, pessoasPorLote: 30, kitDescricao: '2 Cachaças (R$60) + açúcar base (R$10)', ingredients: 'Cachaça, limão fresco e açúcar. Variações com frutas da estação.', image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80' },
+                { id: 6, name: 'Caipiroska', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 90.00, pessoasPorLote: 30, kitDescricao: '2 Vodkas (R$80) + açúcar base (R$10)', ingredients: 'Vodka, limão fresco e açúcar, para realçar a fruta.', image: 'https://images.unsplash.com/photo-1556679344-c7306c1976bc?auto=format&fit=crop&w=800&q=80' },
+                { id: 7, name: 'Sex on the Beach', category: 'tropicais', categoryLabel: 'Tropical', custoPorLote30: 80.00, pessoasPorLote: 30, kitDescricao: '1 Vodka (R$45) + suco de pêssego (R$15) + suco de laranja e groselha (R$20)', ingredients: 'Vodka, suco de pêssego, suco de laranja e groselha ou cranberry.', image: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=800&q=80' },
+                { id: 8, name: 'Piña Colada', category: 'tropicais', categoryLabel: 'Tropical', custoPorLote30: 95.00, pessoasPorLote: 30, kitDescricao: '1 Rum (R$45) + leite de coco (R$25) + suco de abacaxi (R$25)', ingredients: 'Rum, leite de coco e suco de abacaxi.', image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80' },
+                { id: 9, name: 'Negroni', category: 'classicos', categoryLabel: 'Clássico Intenso', custoPorLote30: 175.00, pessoasPorLote: 30, kitDescricao: '1 Gin (R$75) + 1 Campari (R$55) + 1 Vermute tinto (R$45)', ingredients: 'Gin, Campari e vermute tinto, finalizado com casca de laranja.', image: 'https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?auto=format&fit=crop&w=800&q=80' }
             ],
             promo: {
                 active: false,
@@ -316,7 +329,14 @@
                         precos: { ...DEFAULT_DATA.precos, ...(parsed.precos || {}) },
                         carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(parsed.carouselConfig || {}) },
                         carousel: Array.isArray(parsed.carousel) ? parsed.carousel : DEFAULT_DATA.carousel,
-                        drinks: Array.isArray(parsed.drinks) ? parsed.drinks : DEFAULT_DATA.drinks,
+                        drinks: Array.isArray(parsed.drinks)
+                            ? parsed.drinks.map(d => ({
+                                custoPorLote30: 100.00,
+                                pessoasPorLote: 30,
+                                kitDescricao: '',
+                                ...d
+                            }))
+                            : DEFAULT_DATA.drinks,
                         promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) }
                     };
                 }
@@ -330,13 +350,16 @@
             toast.textContent = msg;
             toast.classList.remove('hidden');
             clearTimeout(toast._timer);
-            toast._timer = setTimeout(() => toast.classList.add('hidden'), 3000);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 3200);
         }
 
         function renderPrecos() {
             document.getElementById('cfg-whatsapp').value = state.precos.whatsappNumero;
-            document.getElementById('cfg-insumo').value = state.precos.insumoBasePorDrinkPorConvidadoHora;
-            document.getElementById('cfg-frutas').value = state.precos.frutasEDescartaveisPorConvidado;
+            document.getElementById('cfg-conv-lote').value = state.precos.convidadosPorLoteDrink;
+            document.getElementById('cfg-margem').value = state.precos.margemLucroPercentual;
+            document.getElementById('cfg-preco-gelo').value = state.precos.precoSacoGelo;
+            document.getElementById('cfg-sacos-caixa').value = state.precos.sacosPorCaixaGelo;
+            document.getElementById('cfg-canudos').value = state.precos.canudosPorConvidado;
             document.getElementById('cfg-copo-plastico').value = state.precos.custoCopoPlastico450mlPorConvidado;
             document.getElementById('cfg-barman-hora').value = state.precos.maoDeObraBarmanPorHora;
             document.getElementById('cfg-barback-hora').value = state.precos.maoDeObraBarbackPorHora;
@@ -347,14 +370,17 @@
 
         function collectPrecos() {
             state.precos.whatsappNumero = document.getElementById('cfg-whatsapp').value.trim();
-            state.precos.insumoBasePorDrinkPorConvidadoHora = parseFloat(document.getElementById('cfg-insumo').value) || 0;
-            state.precos.frutasEDescartaveisPorConvidado = parseFloat(document.getElementById('cfg-frutas').value) || 0;
-            state.precos.custoCopoPlastico450mlPorConvidado = parseFloat(document.getElementById('cfg-copo-plastico').value) || 0;
-            state.precos.maoDeObraBarmanPorHora = parseFloat(document.getElementById('cfg-barman-hora').value) || 0;
-            state.precos.maoDeObraBarbackPorHora = parseFloat(document.getElementById('cfg-barback-hora').value) || 0;
+            state.precos.convidadosPorLoteDrink = Math.max(1, parseInt(document.getElementById('cfg-conv-lote').value, 10) || 30);
+            state.precos.margemLucroPercentual = Math.max(0, parseFloat(document.getElementById('cfg-margem').value) || 0);
+            state.precos.precoSacoGelo = Math.max(0, parseFloat(document.getElementById('cfg-preco-gelo').value) || 0);
+            state.precos.sacosPorCaixaGelo = Math.max(1, parseInt(document.getElementById('cfg-sacos-caixa').value, 10) || 6);
+            state.precos.canudosPorConvidado = Math.max(0, parseFloat(document.getElementById('cfg-canudos').value) || 0);
+            state.precos.custoCopoPlastico450mlPorConvidado = Math.max(0, parseFloat(document.getElementById('cfg-copo-plastico').value) || 0);
+            state.precos.maoDeObraBarmanPorHora = Math.max(0, parseFloat(document.getElementById('cfg-barman-hora').value) || 0);
+            state.precos.maoDeObraBarbackPorHora = Math.max(0, parseFloat(document.getElementById('cfg-barback-hora').value) || 0);
             state.precos.convidadosPorBarman = Math.max(1, parseInt(document.getElementById('cfg-conv-barman').value, 10) || 50);
             state.precos.convidadosPorBarback = Math.max(1, parseInt(document.getElementById('cfg-conv-barback').value, 10) || 100);
-            state.precos.fretePorCada10Km = parseFloat(document.getElementById('cfg-frete-10km').value) || 0;
+            state.precos.fretePorCada10Km = Math.max(0, parseFloat(document.getElementById('cfg-frete-10km').value) || 0);
         }
 
         function readImageFile(file, callback) {
@@ -437,15 +463,27 @@
                         </div>
                         <div class="flex-grow space-y-2 min-w-0">
                             <input type="text" data-drink-name="${idx}" value="${drink.name || ''}" placeholder="Nome do drink" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-sm font-display font-bold text-sage outline-none focus:border-sunset">
-                            <select data-drink-cat="${idx}" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
-                                <option value="spritz" ${drink.category === 'spritz' ? 'selected' : ''}>Spritz &amp; Leve</option>
-                                <option value="citricos" ${drink.category === 'citricos' ? 'selected' : ''}>Cítrico &amp; Refrescante</option>
-                                <option value="tropicais" ${drink.category === 'tropicais' ? 'selected' : ''}>Tropical</option>
-                                <option value="classicos" ${drink.category === 'classicos' ? 'selected' : ''}>Clássico Intenso</option>
-                            </select>
+                            <div class="grid grid-cols-3 gap-2">
+                                <select data-drink-cat="${idx}" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                                    <option value="spritz" ${drink.category === 'spritz' ? 'selected' : ''}>Spritz &amp; Leve</option>
+                                    <option value="citricos" ${drink.category === 'citricos' ? 'selected' : ''}>Cítrico &amp; Refrescante</option>
+                                    <option value="tropicais" ${drink.category === 'tropicais' ? 'selected' : ''}>Tropical</option>
+                                    <option value="classicos" ${drink.category === 'classicos' ? 'selected' : ''}>Clássico Intenso</option>
+                                </select>
+                                <div class="flex items-center gap-1 bg-white border border-sage/15 rounded-lg px-2 py-1" title="Custo por lote">
+                                    <span class="text-[11px] font-bold text-sage">R$</span>
+                                    <input type="number" step="1" min="0" data-drink-lote="${idx}" value="${drink.custoPorLote30 ?? 100}" class="w-full text-xs font-bold text-sunset outline-none bg-transparent">
+                                </div>
+                                <div class="flex items-center gap-1 bg-white border border-sage/15 rounded-lg px-2 py-1" title="Quantas pessoas 1 lote supre">
+                                    <span class="text-[10px] font-bold text-ink/60">p/</span>
+                                    <input type="number" step="5" min="1" data-drink-pessoas="${idx}" value="${drink.pessoasPorLote ?? 30}" class="w-full text-xs font-bold text-sage outline-none bg-transparent">
+                                    <span class="text-[10px] text-ink/60">pess</span>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                    <textarea data-drink-ing="${idx}" rows="2" placeholder="Ingredientes e descrição" class="w-full px-3 py-2 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">${drink.ingredients || ''}</textarea>
+                    <input type="text" data-drink-kit="${idx}" value="${drink.kitDescricao || ''}" placeholder="Descrição do kit/lote (ex: 1 Aperol + 3 espumantes...)" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs text-ink/80 outline-none focus:border-sunset">
+                    <textarea data-drink-ing="${idx}" rows="2" placeholder="Ingredientes e descrição exibidos no cardápio" class="w-full px-3 py-2 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">${drink.ingredients || ''}</textarea>
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" data-drink-img="${idx}" value="${drink.image || ''}" placeholder="URL da foto" class="flex-grow min-w-[160px] px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
                         <label class="px-3 py-1.5 rounded-lg bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
@@ -467,6 +505,15 @@
                     state.drinks[idx].category = e.target.value;
                     state.drinks[idx].categoryLabel = CATEGORY_LABELS[e.target.value] || e.target.value;
                 });
+            });
+            list.querySelectorAll('[data-drink-lote]').forEach(el => {
+                el.addEventListener('input', e => { state.drinks[e.target.dataset.drinkLote].custoPorLote30 = parseFloat(e.target.value) || 0; });
+            });
+            list.querySelectorAll('[data-drink-pessoas]').forEach(el => {
+                el.addEventListener('input', e => { state.drinks[e.target.dataset.drinkPessoas].pessoasPorLote = Math.max(1, parseInt(e.target.value, 10) || 30); });
+            });
+            list.querySelectorAll('[data-drink-kit]').forEach(el => {
+                el.addEventListener('input', e => { state.drinks[e.target.dataset.drinkKit].kitDescricao = e.target.value; });
             });
             list.querySelectorAll('[data-drink-ing]').forEach(el => {
                 el.addEventListener('input', e => { state.drinks[e.target.dataset.drinkIng].ingredients = e.target.value; });
@@ -549,6 +596,9 @@
                     name: 'Novo Drink',
                     category: 'citricos',
                     categoryLabel: 'Cítrico & Refrescante',
+                    custoPorLote30: 100.00,
+                    pessoasPorLote: 30,
+                    kitDescricao: 'Descreva as garrafas do lote',
                     ingredients: 'Descreva os ingredientes aqui.',
                     image: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80'
                 });
