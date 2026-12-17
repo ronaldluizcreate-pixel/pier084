@@ -631,8 +631,8 @@
                         .upsert({ id: 1, data: state, updated_at: new Date().toISOString() });
 
                     if (error) {
-                        console.error(error);
-                        showToast('Erro ao salvar no Supabase. Verifique a URL e a Key.');
+                        console.error('Erro detalhado Supabase:', error);
+                        showToast(`Erro Supabase: ${error.message || error.code || 'Verifique URL/Key e RLS'}`);
                         return;
                     }
                     showToast('Alterações salvas no Supabase! O site já está atualizado para todos.');
