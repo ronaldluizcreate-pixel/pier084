@@ -840,15 +840,18 @@
         // =========================================================================
         const CONFIG_PRECOS = {
             whatsappNumero: '5584999999999', // Substitua pelo número oficial com DDI+DDD
-            insumoBasePorDrinkPorConvidadoHora: 2.35, // Custo médio de bebidas por drink/convidado/hora
-            frutasEDescartaveisPorConvidado: 8.50,    // Frutas frescas, guardanapos, canudos e gelo por convidado
+            convidadosPorLoteDrink: 30,               // Regra: 1 kit de cada drink a cada ~30 convidados (50=2x, 100=3x)
+            precoSacoGelo: 8.00,                      // R$ 8,00 por saco de gelo
+            sacosPorCaixaGelo: 6,                     // 6 sacos por caixa (R$ 48,00 por caixa)
+            canudosPorConvidado: 0.50,                // Canudos biodegradáveis/papel por convidado
             custoLoucaVidroPorConvidado: 0.00,        // Louça de vidro não gera custo de taça para o cliente
             custoCopoPlastico450mlPorConvidado: 4.50, // Custo estimado para compra de copos de plástico 450ml
             maoDeObraBarmanPorHora: 25.00,            // Mão de obra por barman/hora
             maoDeObraBarbackPorHora: 25.00,           // Mão de obra por barback/hora (louça de vidro)
             convidadosPorBarman: 50,                  // Regra: 1 barman a cada 50 convidados
             convidadosPorBarback: 100,                // Regra: +1 barback a cada 100 convidados (se louça de vidro)
-            fretePorCada10Km: 100.00                  // Regra: R$ 100,00 a cada 10 km a partir do Alecrim, Natal-RN
+            fretePorCada10Km: 100.00,                 // Regra: R$ 100,00 a cada 10 km a partir do Alecrim, Natal-RN
+            margemLucroPercentual: 40                 // Margem de 40% aplicada ao total
         };
 
         // Base de distâncias aproximadas (km) saindo do Alecrim, Natal - RN
@@ -887,12 +890,15 @@
         };
 
         // Dados oficiais dos 9 drinks do cardápio PIER 084 BAR
-        const drinksData = [
+        let drinksData = [
             {
                 id: 1,
                 name: 'Aperol Spritz',
                 category: 'spritz',
                 categoryLabel: 'Spritz & Leve',
+                custoPorLote30: 170.00,
+                pessoasPorLote: 30,
+                kitDescricao: '1 Aperol (R$58) + 3 espumantes brut (R$99) + 2 águas com gás (R$6)',
                 ingredients: 'Aperol, espumante, água com gás e laranja.',
                 image: 'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=800&q=80'
             },
@@ -901,6 +907,9 @@
                 name: 'Ramazzotti Spritz',
                 category: 'spritz',
                 categoryLabel: 'Spritz & Leve',
+                custoPorLote30: 190.00,
+                pessoasPorLote: 30,
+                kitDescricao: '1 Ramazzotti Rosato (R$85) + 3 espumantes brut (R$99) + 2 águas com gás (R$6)',
                 ingredients: 'Ramazzotti Rosato, espumante e água com gás.',
                 image: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=800&q=80'
             },
@@ -909,6 +918,9 @@
                 name: 'Mojito',
                 category: 'citricos',
                 categoryLabel: 'Cítrico & Refrescante',
+                custoPorLote30: 107.00,
+                pessoasPorLote: 30,
+                kitDescricao: '2 Rum branco (R$80) + 6 águas com gás (R$18) + açúcar/xarope (R$9)',
                 ingredients: 'Rum branco, hortelã, limão, açúcar e água com gás.',
                 image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80'
             },
@@ -917,6 +929,9 @@
                 name: 'Fitzgerald',
                 category: 'citricos',
                 categoryLabel: 'Cítrico & Refrescante',
+                custoPorLote30: 110.00,
+                pessoasPorLote: 30,
+                kitDescricao: '1 Gin (R$75) + xarope de açúcar (R$15) + dose de Angostura (R$20)',
                 ingredients: 'Gin, limão siciliano, xarope de açúcar e Angostura.',
                 image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80'
             },
@@ -925,6 +940,9 @@
                 name: 'Caipirinha',
                 category: 'citricos',
                 categoryLabel: 'Cítrico & Refrescante',
+                custoPorLote30: 70.00,
+                pessoasPorLote: 30,
+                kitDescricao: '2 Cachaças (R$60) + açúcar base (R$10)',
                 ingredients: 'Cachaça, limão fresco e açúcar. Variações com frutas da estação.',
                 image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80'
             },
@@ -933,6 +951,9 @@
                 name: 'Caipiroska',
                 category: 'citricos',
                 categoryLabel: 'Cítrico & Refrescante',
+                custoPorLote30: 90.00,
+                pessoasPorLote: 30,
+                kitDescricao: '2 Vodkas (R$80) + açúcar base (R$10)',
                 ingredients: 'Vodka, limão fresco e açúcar, para realçar a fruta.',
                 image: 'https://images.unsplash.com/photo-1556679344-c7306c1976bc?auto=format&fit=crop&w=800&q=80'
             },
@@ -941,7 +962,10 @@
                 name: 'Sex on the Beach',
                 category: 'tropicais',
                 categoryLabel: 'Tropical',
-                ingredients: 'Vodka, licor de pêssego, suco de laranja e groselha ou cranberry.',
+                custoPorLote30: 80.00,
+                pessoasPorLote: 30,
+                kitDescricao: '1 Vodka (R$45) + suco de pêssego (R$15) + suco de laranja e groselha (R$20)',
+                ingredients: 'Vodka, suco de pêssego, suco de laranja e groselha ou cranberry.',
                 image: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=800&q=80'
             },
             {
@@ -949,6 +973,9 @@
                 name: 'Piña Colada',
                 category: 'tropicais',
                 categoryLabel: 'Tropical',
+                custoPorLote30: 95.00,
+                pessoasPorLote: 30,
+                kitDescricao: '1 Rum (R$45) + leite de coco (R$25) + suco de abacaxi (R$25)',
                 ingredients: 'Rum, leite de coco e suco de abacaxi.',
                 image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80'
             },
@@ -957,18 +984,16 @@
                 name: 'Negroni',
                 category: 'classicos',
                 categoryLabel: 'Clássico Intenso',
+                custoPorLote30: 175.00,
+                pessoasPorLote: 30,
+                kitDescricao: '1 Gin (R$75) + 1 Campari (R$55) + 1 Vermute tinto (R$45)',
                 ingredients: 'Gin, Campari e vermute tinto, finalizado com casca de laranja.',
                 image: 'https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?auto=format&fit=crop&w=800&q=80'
             }
         ];
 
-        // =========================================================================
-        // DADOS DO CARROSSEL DE FOTOS (PAISAGEM) - Programável pelo futuro Gestor
-        // =========================================================================
-        const CAROUSEL_CONFIG = {
-            autoPlayIntervalMs: 4500 // Tempo de troca automática em ms
-        };
-        const CAROUSEL_DATA = [
+        // Dados do Carrossel Paisagem (controlados pelo gestor.html)
+        let carouselData = [
             {
                 src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
                 title: 'Coquetelaria ao Pôr do Sol',
@@ -985,614 +1010,476 @@
                 subtitle: 'Balcão móvel e equipe especializada em Natal e região'
             }
         ];
+        let carouselIntervalMs = 4500;
+        let promoConfig = { active: false, text: '' };
 
-        // Sincronização automática com o gestor.html (via localStorage)
-        (function applyGestorData() {
+        // Carrega configurações salvas no gestor.html (localStorage)
+        const STORAGE_KEY = 'pier084_site_data_v1';
+        function loadManagerOverrides() {
             try {
-                const raw = localStorage.getItem('pier084_site_data_v1');
+                const raw = localStorage.getItem(STORAGE_KEY);
                 if (!raw) return;
-                const saved = JSON.parse(raw);
-
-                if (saved.precos) {
-                    Object.assign(CONFIG_PRECOS, saved.precos);
-                }
-                if (saved.carouselConfig && saved.carouselConfig.autoPlayIntervalMs) {
-                    CAROUSEL_CONFIG.autoPlayIntervalMs = saved.carouselConfig.autoPlayIntervalMs;
-                }
-                if (Array.isArray(saved.carousel) && saved.carousel.length > 0) {
-                    CAROUSEL_DATA.length = 0;
-                    saved.carousel.forEach(item => CAROUSEL_DATA.push(item));
-                }
-                if (Array.isArray(saved.drinks) && saved.drinks.length > 0) {
-                    drinksData.length = 0;
-                    saved.drinks.forEach(item => drinksData.push(item));
-                }
-                if (saved.promo && saved.promo.active && saved.promo.text) {
-                    const banner = document.getElementById('promo-banner');
-                    const bannerText = document.getElementById('promo-banner-text');
-                    const header = document.getElementById('navbar');
-                    if (banner && bannerText) {
-                        bannerText.textContent = saved.promo.text;
-                        banner.classList.remove('hidden');
-                        if (header) header.style.top = '36px';
-                    }
-                }
-            } catch (e) {
-                console.warn('Não foi possível aplicar dados do gestor:', e);
+                const parsed = JSON.parse(raw);
+                if (parsed.precos) Object.assign(CONFIG_PRECOS, parsed.precos);
+                if (Array.isArray(parsed.drinks) && parsed.drinks.length) drinksData = parsed.drinks;
+                if (Array.isArray(parsed.carousel) && parsed.carousel.length) carouselData = parsed.carousel;
+                if (parsed.carouselConfig?.autoPlayIntervalMs) carouselIntervalMs = parsed.carouselConfig.autoPlayIntervalMs;
+                if (parsed.promo) promoConfig = parsed.promo;
+            } catch (err) {
+                console.warn('Não foi possível carregar dados do gestor:', err);
             }
-        })();
+        }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            // =========================================================================
-            // INICIALIZAÇÃO DO CARROSSEL PAISAGEM
-            // =========================================================================
-            const carouselTrack = document.getElementById('carousel-track');
-            const carouselDots = document.getElementById('carousel-dots');
-            const carouselEl = document.getElementById('hero-carousel');
-            let carouselIndex = 0;
-            let carouselTimer = null;
+        function formatBRL(val) {
+            return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
 
-            if (carouselTrack && carouselDots && CAROUSEL_DATA.length > 0) {
-                CAROUSEL_DATA.forEach((slide, i) => {
-                    const slideEl = document.createElement('div');
-                    slideEl.className = 'w-full h-full flex-shrink-0 relative';
-                    slideEl.innerHTML = `
-                        <img src="${slide.src}" alt="${slide.title}" class="w-full h-full object-cover" loading="lazy" onerror="this.src='https://placehold.co/1200x675/3A5A51/FBF8F3?text=PIER+084+BAR'">
-                        <div class="absolute inset-0 bg-gradient-to-t from-sage-dark/70 via-sage-dark/10 to-transparent flex flex-col justify-end p-5 pb-8 text-left">
-                            <p class="font-display font-bold text-cream text-sm sm:text-base leading-tight">${slide.title}</p>
-                            <p class="text-cream/85 text-xs mt-0.5">${slide.subtitle}</p>
-                        </div>
-                    `;
-                    carouselTrack.appendChild(slideEl);
+        // ==================== CARROSSEL PAISAGEM ====================
+        let currentSlide = 0;
+        let carouselTimer = null;
+        function initCarousel() {
+            const track = document.getElementById('carousel-track');
+            const dots = document.getElementById('carousel-dots');
+            if (!track || !dots || !carouselData.length) return;
 
-                    const dot = document.createElement('button');
-                    dot.type = 'button';
-                    dot.className = `h-2 rounded-full transition-all duration-300 ${i === 0 ? 'w-6 bg-sunset' : 'w-2 bg-white/60 hover:bg-white'}`;
-                    dot.setAttribute('aria-label', `Ir para slide ${i + 1}`);
-                    dot.addEventListener('click', () => goToSlide(i));
-                    carouselDots.appendChild(dot);
-                });
-
-                const goToSlide = (idx) => {
-                    carouselIndex = (idx + CAROUSEL_DATA.length) % CAROUSEL_DATA.length;
-                    carouselTrack.style.transform = `translateX(-${carouselIndex * 100}%)`;
-                    carouselDots.querySelectorAll('button').forEach((d, i) => {
-                        d.className = `h-2 rounded-full transition-all duration-300 ${i === carouselIndex ? 'w-6 bg-sunset' : 'w-2 bg-white/60 hover:bg-white'}`;
-                    });
-                };
-
-                const startCarousel = () => {
-                    stopCarousel();
-                    carouselTimer = setInterval(() => goToSlide(carouselIndex + 1), CAROUSEL_CONFIG.autoPlayIntervalMs);
-                };
-                const stopCarousel = () => {
-                    if (carouselTimer) clearInterval(carouselTimer);
-                };
-
-                document.getElementById('carousel-prev')?.addEventListener('click', () => { goToSlide(carouselIndex - 1); startCarousel(); });
-                document.getElementById('carousel-next')?.addEventListener('click', () => { goToSlide(carouselIndex + 1); startCarousel(); });
-                carouselEl.addEventListener('mouseenter', stopCarousel);
-                carouselEl.addEventListener('mouseleave', startCarousel);
-
-                startCarousel();
-            }
-
-            const drinksGrid = document.getElementById('drinks-grid');
-
-            // Renderizar os cards de drinks
-            drinksData.forEach((drink, idx) => {
-                const card = document.createElement('article');
-                card.className = 'drink-card reveal group cursor-pointer bg-cream rounded-3xl overflow-hidden border border-sage/10 flex flex-col';
-                card.dataset.category = drink.category;
-                card.style.transitionDelay = `${(idx % 3) * 80}ms`;
-
-                card.innerHTML = `
-                    <div class="img-zoom-container aspect-[4/3] w-full bg-cream-dark relative">
-                        <img 
-                            src="${drink.image}" 
-                            alt="${drink.name}"
-                            class="w-full h-full object-cover"
-                            loading="lazy"
-                            onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=${encodeURIComponent(drink.name)}'"
-                        >
-                        <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm text-[11px] font-display font-bold text-sage shadow-sm">
-                            ${drink.categoryLabel}
-                        </span>
-                    </div>
-                    <div class="p-6 flex flex-col flex-grow">
-                        <h3 class="font-display font-bold text-xl text-sage group-hover:text-terracotta transition-colors">
-                            ${drink.name}
-                        </h3>
-                        <p class="mt-2 text-sm text-ink/75 leading-relaxed flex-grow">
-                            ${drink.ingredients}
-                        </p>
-                        <div class="mt-4 pt-4 border-t border-sage/10 flex items-center justify-between text-xs font-display font-semibold text-terracotta">
-                            <span>Ver detalhes</span>
-                            <svg class="w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </div>
+            track.innerHTML = '';
+            dots.innerHTML = '';
+            carouselData.forEach((slide, idx) => {
+                const slideEl = document.createElement('div');
+                slideEl.className = 'min-w-full h-full relative flex-shrink-0';
+                slideEl.innerHTML = `
+                    <img src="${slide.src}" alt="${slide.title || 'Pier 084 Bar'}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/960x540/3A5A51/FBF8F3?text=PIER+084'">
+                    <div class="absolute inset-0 bg-gradient-to-t from-sage-dark/75 via-transparent to-transparent flex flex-col justify-end p-5 text-cream">
+                        <p class="font-display font-bold text-base sm:text-lg leading-tight">${slide.title || ''}</p>
+                        <p class="text-xs sm:text-sm text-cream/85">${slide.subtitle || ''}</p>
                     </div>
                 `;
+                track.appendChild(slideEl);
 
-                card.addEventListener('click', () => openModal(drink));
-                drinksGrid.appendChild(card);
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = `w-2.5 h-2.5 rounded-full transition-all ${idx === 0 ? 'bg-sunset w-6' : 'bg-white/60'}`;
+                dot.setAttribute('aria-label', `Slide ${idx + 1}`);
+                dot.addEventListener('click', () => goToSlide(idx));
+                dots.appendChild(dot);
             });
 
-            // Filtros do cardápio
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => b.classList.remove('active'));
-                    btn.classList.add('active');
-
-                    const filter = btn.dataset.filter;
-                    const cards = document.querySelectorAll('.drink-card');
-
-                    cards.forEach(card => {
-                        if (filter === 'todos' || card.dataset.category === filter) {
-                            card.classList.remove('hidden-card');
-                            requestAnimationFrame(() => {
-                                card.classList.add('active');
-                            });
-                        } else {
-                            card.classList.add('hidden-card');
-                        }
-                    });
+            const goToSlide = (idx) => {
+                currentSlide = (idx + carouselData.length) % carouselData.length;
+                track.style.transform = `translateX(-${currentSlide * 100}%)`;
+                Array.from(dots.children).forEach((d, i) => {
+                    d.className = `w-2.5 h-2.5 rounded-full transition-all ${i === currentSlide ? 'bg-sunset w-6' : 'bg-white/60'}`;
                 });
-            });
-
-            // IntersectionObserver para animações de Scroll Reveal
-            const observerOptions = {
-                threshold: 0.12,
-                rootMargin: '0px 0px -40px 0px'
             };
 
-            const revealObserver = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, observerOptions);
-
-            document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
-
-            // Navbar Glassmorphism ao rolar
-            const navbar = document.getElementById('navbar');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 30) {
-                    navbar.classList.add('navbar-scrolled');
-                    navbar.classList.remove('py-4');
-                    navbar.classList.add('py-2.5');
-                } else {
-                    navbar.classList.remove('navbar-scrolled');
-                    navbar.classList.add('py-4');
-                    navbar.classList.remove('py-2.5');
-                }
-            }, { passive: true });
-
-            // Parallax sutil nos elementos decorativos e imagem Hero
-            const parallaxEls = document.querySelectorAll('.parallax-el');
-            window.addEventListener('scroll', () => {
-                const scrollY = window.scrollY;
-                parallaxEls.forEach(el => {
-                    const speed = parseFloat(el.dataset.speed) || 0.05;
-                    el.style.transform = `translateY(${scrollY * speed}px)`;
-                });
-            }, { passive: true });
-
-            // Menu Mobile Toggle
-            const mobileBtn = document.getElementById('mobile-menu-btn');
-            const mobileMenu = document.getElementById('mobile-menu');
-            const iconOpen = document.getElementById('menu-icon-open');
-            const iconClose = document.getElementById('menu-icon-close');
-            let isMenuOpen = false;
-
-            const toggleMenu = () => {
-                isMenuOpen = !isMenuOpen;
-                if (isMenuOpen) {
-                    mobileMenu.style.maxHeight = mobileMenu.scrollHeight + 'px';
-                    iconOpen.classList.add('hidden');
-                    iconClose.classList.remove('hidden');
-                } else {
-                    mobileMenu.style.maxHeight = '0px';
-                    iconOpen.classList.remove('hidden');
-                    iconClose.classList.add('hidden');
-                }
+            const startAuto = () => {
+                clearInterval(carouselTimer);
+                carouselTimer = setInterval(() => goToSlide(currentSlide + 1), carouselIntervalMs);
             };
+            document.getElementById('carousel-prev')?.addEventListener('click', () => { goToSlide(currentSlide - 1); startAuto(); });
+            document.getElementById('carousel-next')?.addEventListener('click', () => { goToSlide(currentSlide + 1); startAuto(); });
+            const wrapper = document.getElementById('hero-carousel');
+            wrapper?.addEventListener('mouseenter', () => clearInterval(carouselTimer));
+            wrapper?.addEventListener('mouseleave', startAuto);
+            startAuto();
+        }
 
-            mobileBtn.addEventListener('click', toggleMenu);
-            document.querySelectorAll('.mobile-link').forEach(link => {
-                link.addEventListener('click', () => {
-                    if (isMenuOpen) toggleMenu();
-                });
-            });
+        // ==================== CARDÁPIO & MODAL DE DETALHES ====================
+        let currentModalDrinkId = null;
+        let selectedDrinkIds = new Set([1, 3, 5, 6]); // Pré-seleciona clássicos populares
 
-            // Modal de Detalhe do Drink
-            const modal = document.getElementById('drink-modal');
-            const modalBackdrop = document.getElementById('modal-backdrop');
-            const modalContent = document.getElementById('modal-content');
-            const modalClose = document.getElementById('modal-close');
-            const modalCta = document.getElementById('modal-cta');
-            let currentModalDrink = null;
-            let modalFromWizard = false;
-
-            function openModal(drink, fromWizard = false) {
-                currentModalDrink = drink;
-                modalFromWizard = fromWizard;
-
-                document.getElementById('modal-img').src = drink.image;
-                document.getElementById('modal-img').alt = drink.name;
-                document.getElementById('modal-category').textContent = drink.categoryLabel;
-                document.getElementById('modal-title').textContent = drink.name;
-                document.getElementById('modal-ingredients').textContent = drink.ingredients;
-                modalCta.textContent = fromWizard ? 'Quero este drink' : 'Quero este drink no orçamento';
-
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-
-                requestAnimationFrame(() => {
-                    modalBackdrop.classList.remove('opacity-0');
-                    modalContent.classList.remove('opacity-0', 'scale-95');
-                    modalContent.classList.add('opacity-100', 'scale-100');
-                });
-            }
-
-            function closeModal() {
-                modalBackdrop.classList.add('opacity-0');
-                modalContent.classList.remove('opacity-100', 'scale-100');
-                modalContent.classList.add('opacity-0', 'scale-95');
-                if (wizardModal.classList.contains('hidden')) {
-                    document.body.style.overflow = '';
-                }
-
-                setTimeout(() => {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                }, 300);
-            }
-
-            modalClose.addEventListener('click', closeModal);
-            modalBackdrop.addEventListener('click', closeModal);
-            modalCta.addEventListener('click', () => {
-                if (currentModalDrink) {
-                    if (!wizardState.drinks.includes(currentModalDrink.id)) {
-                        wizardState.drinks.push(currentModalDrink.id);
-                    }
-                    syncWizardDrinkCards();
-                }
-                closeModal();
-                if (!modalFromWizard) {
-                    openWizardModal();
-                }
-            });
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    if (!modal.classList.contains('hidden')) closeModal();
-                    else if (!wizardModal.classList.contains('hidden')) closeWizardModal();
-                }
-            });
-
-            // =========================================================================
-            // MODAL DO ORÇAMENTO ONLINE (WIZARD DE 8 PASSOS)
-            // =========================================================================
-            const wizardModal = document.getElementById('wizard-modal');
-            const wizardModalBackdrop = document.getElementById('wizard-modal-backdrop');
-            const wizardModalContent = document.getElementById('wizard-modal-content');
-            const wizardModalClose = document.getElementById('wizard-modal-close');
-
-            function openWizardModal() {
-                wizardModal.classList.remove('hidden');
-                wizardModal.classList.add('flex');
-                document.body.style.overflow = 'hidden';
-                requestAnimationFrame(() => {
-                    wizardModalBackdrop.classList.remove('opacity-0');
-                    wizardModalContent.classList.remove('opacity-0', 'scale-95');
-                    wizardModalContent.classList.add('opacity-100', 'scale-100');
-                });
-            }
-
-            function closeWizardModal() {
-                wizardModalBackdrop.classList.add('opacity-0');
-                wizardModalContent.classList.remove('opacity-100', 'scale-100');
-                wizardModalContent.classList.add('opacity-0', 'scale-95');
-                document.body.style.overflow = '';
-                setTimeout(() => {
-                    wizardModal.classList.add('hidden');
-                    wizardModal.classList.remove('flex');
-                }, 300);
-            }
-
-            document.querySelectorAll('[data-open-wizard]').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    if (isMenuOpen) toggleMenu();
-                    openWizardModal();
-                });
-            });
-            wizardModalClose.addEventListener('click', closeWizardModal);
-            wizardModalBackdrop.addEventListener('click', closeWizardModal);
-
-            const totalSteps = 8;
-            let currentStep = 1;
-            const wizardState = {
-                data: '',
-                hora: '17:00',
-                horas: 4,
-                convidados: 80,
-                cidade: 'Natal',
-                bairroNome: 'Alecrim',
-                rua: '',
-                km: 1,
-                copo: 'vidro',
-                drinks: drinksData.map(d => d.id) // Todos selecionados inicialmente
-            };
-
-            const steps = document.querySelectorAll('.wizard-step');
-            const progressBar = document.getElementById('wizard-progress-bar');
-            const stepLabel = document.getElementById('wizard-step-label');
-            const percentLabel = document.getElementById('wizard-percent-label');
-            const prevBtn = document.getElementById('wizard-prev');
-            const nextBtn = document.getElementById('wizard-next');
-            const errorBox = document.getElementById('wizard-error');
-
-            // Renderizar cards de drinks no Passo 7 com botão "Mais detalhes"
-            const wizardDrinksGrid = document.getElementById('wizard-drinks-grid');
-            const syncWizardDrinkCards = () => {
-                wizardDrinksGrid.querySelectorAll('.wizard-drink-card').forEach(card => {
-                    const id = parseInt(card.dataset.drinkId, 10);
-                    card.classList.toggle('selected', wizardState.drinks.includes(id));
-                });
-            };
+        function renderDrinksGrid(filter = 'todos') {
+            const grid = document.getElementById('drinks-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
 
             drinksData.forEach(drink => {
+                const isHidden = filter !== 'todos' && drink.category !== filter;
                 const card = document.createElement('div');
-                card.className = 'wizard-drink-card selected text-left p-3.5 rounded-2xl border-2 border-sage/15 bg-white hover:border-sunset transition-all flex flex-col gap-2.5 cursor-pointer';
-                card.dataset.drinkId = drink.id;
+                card.className = `drink-card group bg-cream rounded-3xl overflow-hidden border border-sage/10 shadow-sm cursor-pointer ${isHidden ? 'hidden-card' : ''}`;
                 card.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <img src="${drink.image}" alt="${drink.name}" class="w-12 h-12 rounded-xl object-cover flex-shrink-0" onerror="this.src='https://placehold.co/100x100/3A5A51/FBF8F3?text=084'">
+                    <div class="img-zoom-container aspect-[4/3] bg-cream-dark">
+                        <img src="${drink.image}" alt="${drink.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x450/3A5A51/FBF8F3?text=${encodeURIComponent(drink.name)}'">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-[11px] font-display font-bold tracking-wider uppercase text-sunset">${drink.categoryLabel}</span>
+                        <h3 class="mt-1 font-display font-bold text-xl text-sage">${drink.name}</h3>
+                        <p class="mt-2 text-sm text-ink/75 leading-relaxed line-clamp-2">${drink.ingredients}</p>
+                        <button type="button" class="mt-4 inline-flex items-center gap-1.5 text-xs font-display font-bold text-terracotta hover:text-sage transition-colors">
+                            Ver detalhes →
+                        </button>
+                    </div>
+                `;
+                card.addEventListener('click', () => openDrinkModal(drink));
+                grid.appendChild(card);
+            });
+        }
+
+        function openDrinkModal(drink) {
+            currentModalDrinkId = drink.id;
+            document.getElementById('modal-img').src = drink.image;
+            document.getElementById('modal-img').alt = drink.name;
+            document.getElementById('modal-category').textContent = drink.categoryLabel;
+            document.getElementById('modal-title').textContent = drink.name;
+            document.getElementById('modal-ingredients').textContent = drink.ingredients;
+
+            const modal = document.getElementById('drink-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                content.classList.remove('opacity-0', 'scale-95');
+            });
+        }
+
+        function closeDrinkModal() {
+            const modal = document.getElementById('drink-modal');
+            const backdrop = document.getElementById('modal-backdrop');
+            const content = document.getElementById('modal-content');
+            backdrop.classList.add('opacity-0');
+            content.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 250);
+        }
+
+        // ==================== WIZARD DE ORÇAMENTO ONLINE ====================
+        let currentStep = 1;
+        const totalSteps = 8;
+
+        function populateBairros() {
+            const cidade = document.getElementById('w-cidade').value;
+            const select = document.getElementById('w-bairro-select');
+            const bairros = DISTANCIAS_BAIRROS[cidade] || {};
+            select.innerHTML = '';
+            Object.keys(bairros).sort().forEach(b => {
+                const opt = document.createElement('option');
+                opt.value = b;
+                opt.textContent = b;
+                select.appendChild(opt);
+            });
+            updateFretePreview();
+        }
+
+        function getDistanciaKm() {
+            const cidade = document.getElementById('w-cidade').value;
+            const bairro = document.getElementById('w-bairro-select').value;
+            return (DISTANCIAS_BAIRROS[cidade] && DISTANCIAS_BAIRROS[cidade][bairro]) || 10;
+        }
+
+        function updateFretePreview() {
+            const km = getDistanciaKm();
+            const faixas = Math.max(1, Math.ceil(km / 10));
+            const frete = faixas * CONFIG_PRECOS.fretePorCada10Km;
+            document.getElementById('w-dist-preview').textContent = `~ ${km} km (faixa de ${faixas * 10} km)`;
+            document.getElementById('w-frete-preview').textContent = formatBRL(frete);
+        }
+
+        function renderWizardDrinks() {
+            const grid = document.getElementById('wizard-drinks-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            drinksData.forEach(drink => {
+                const isSelected = selectedDrinkIds.has(drink.id);
+                const card = document.createElement('div');
+                card.className = `wizard-drink-card p-3 rounded-2xl border-2 border-sage/15 bg-white cursor-pointer transition-all flex flex-col gap-2.5 ${isSelected ? 'selected' : ''}`;
+                card.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <img src="${drink.image}" alt="${drink.name}" class="w-14 h-14 rounded-xl object-cover flex-shrink-0" onerror="this.src='https://placehold.co/100x100/3A5A51/FBF8F3?text=084'">
                         <div class="flex-grow min-w-0">
-                            <p class="font-display font-bold text-sm text-sage truncate">${drink.name}</p>
+                            <p class="font-display font-bold text-sm text-sage leading-tight">${drink.name}</p>
                             <p class="text-[11px] text-ink/60 truncate">${drink.categoryLabel}</p>
                         </div>
-                        <span class="drink-check w-6 h-6 rounded-full border-2 border-sage/25 flex items-center justify-center flex-shrink-0 text-xs font-bold transition-colors">✓</span>
+                        <span class="drink-check w-5 h-5 rounded-full border-2 border-sage/30 flex items-center justify-center text-[11px] flex-shrink-0">${isSelected ? '✓' : ''}</span>
                     </div>
-                    <button type="button" class="btn-drink-details w-full py-1.5 rounded-xl bg-cream hover:bg-sage hover:text-cream text-sage text-xs font-display font-semibold transition-colors">
+                    <button type="button" class="btn-more-details w-full py-1.5 rounded-lg bg-cream text-sage font-display font-semibold text-xs hover:bg-sunset hover:text-white transition-colors">
                         Mais detalhes
                     </button>
                 `;
                 card.addEventListener('click', (e) => {
-                    if (e.target.closest('.btn-drink-details')) return;
-                    const id = drink.id;
-                    if (wizardState.drinks.includes(id)) {
-                        wizardState.drinks = wizardState.drinks.filter(d => d !== id);
-                    } else {
-                        wizardState.drinks.push(id);
+                    if (e.target.closest('.btn-more-details')) {
+                        openDrinkModal(drink);
+                        return;
                     }
-                    syncWizardDrinkCards();
+                    if (selectedDrinkIds.has(drink.id)) selectedDrinkIds.delete(drink.id);
+                    else selectedDrinkIds.add(drink.id);
+                    renderWizardDrinks();
                 });
-                card.querySelector('.btn-drink-details').addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    openModal(drink, true);
-                });
-                wizardDrinksGrid.appendChild(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function getOrcamentoCalculado() {
+            const data = document.getElementById('w-data').value;
+            const hora = document.getElementById('w-hora').value;
+            const horas = Math.max(2, parseInt(document.getElementById('w-horas-custom').value, 10) || 4);
+            const convidados = Math.max(10, parseInt(document.getElementById('w-convidados').value, 10) || 50);
+            const cidade = document.getElementById('w-cidade').value;
+            const bairro = document.getElementById('w-bairro-select').value;
+            const rua = document.getElementById('w-rua').value.trim();
+            const copoBtn = document.querySelector('.copo-btn.selected');
+            const tipoCopo = copoBtn ? copoBtn.dataset.copo : 'vidro';
+
+            // 1. Drinks por LOTE INDIVIDUAL (pessoasPorLote de cada drink)
+            const drinksEscolhidos = drinksData.filter(d => selectedDrinkIds.has(d.id));
+            let custoDrinks = 0;
+            const drinksResumo = drinksEscolhidos.map(d => {
+                const capLote = Math.max(1, parseInt(d.pessoasPorLote, 10) || CONFIG_PRECOS.convidadosPorLoteDrink || 30);
+                const qtdLotes = Math.max(1, Math.ceil(convidados / capLote));
+                const subtotal = qtdLotes * (parseFloat(d.custoPorLote30) || 0);
+                custoDrinks += subtotal;
+                return { name: d.name, qtdLotes, subtotal };
             });
 
-            // Atualizar contagem dinâmica de barmans (Passo 4)
-            const convRange = document.getElementById('w-convidados-range');
-            const convInput = document.getElementById('w-convidados');
-            const barmansBadge = document.getElementById('w-barmans-badge');
-            const barmansText = document.getElementById('w-barmans-text');
+            // 2. Gelo em Caixas (6 sacos por caixa)
+            const blocos50 = Math.max(1, Math.ceil(convidados / 50));
+            let caixasPorBloco = 2;
+            if (horas >= 5 && horas <= 6) caixasPorBloco = 3;
+            else if (horas > 6) caixasPorBloco = 3 + Math.ceil((horas - 6) / 2);
+            const totalCaixasGelo = blocos50 * caixasPorBloco;
+            const totalSacosGelo = totalCaixasGelo * CONFIG_PRECOS.sacosPorCaixaGelo;
+            const custoGelo = totalSacosGelo * CONFIG_PRECOS.precoSacoGelo;
 
-            const updateConvidados = (val) => {
-                const n = Math.max(10, parseInt(val, 10) || 10);
-                wizardState.convidados = n;
-                convInput.value = n;
-                convRange.value = Math.min(500, Math.max(20, n));
-                const barmans = Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarman));
-                barmansBadge.textContent = barmans;
-                barmansText.textContent = barmans === 1 ? '1 barman' : `${barmans} barmans`;
+            // 3. Descartáveis (canudos + copos 450ml se plástico)
+            const custoCanudos = convidados * CONFIG_PRECOS.canudosPorConvidado;
+            const custoCopos = tipoCopo === 'plastico'
+                ? convidados * CONFIG_PRECOS.custoCopoPlastico450mlPorConvidado
+                : convidados * (CONFIG_PRECOS.custoLoucaVidroPorConvidado || 0);
+
+            // 4. Equipe (Barman + Barback se louça de vidro)
+            const qtdBarmans = Math.max(1, Math.ceil(convidados / CONFIG_PRECOS.convidadosPorBarman));
+            const custoBarmans = qtdBarmans * horas * CONFIG_PRECOS.maoDeObraBarmanPorHora;
+            const qtdBarbacks = tipoCopo === 'vidro'
+                ? Math.max(1, Math.ceil(convidados / CONFIG_PRECOS.convidadosPorBarback))
+                : 0;
+            const custoBarbacks = qtdBarbacks * horas * CONFIG_PRECOS.maoDeObraBarbackPorHora;
+
+            // 5. Frete
+            const km = getDistanciaKm();
+            const faixasKm = Math.max(1, Math.ceil(km / 10));
+            const custoFrete = faixasKm * CONFIG_PRECOS.fretePorCada10Km;
+
+            // 6. Subtotal + Margem de Lucro (ex: 40%)
+            const custoOperacional = custoDrinks + custoGelo + custoCanudos + custoCopos + custoBarmans + custoBarbacks + custoFrete;
+            const fatorMargem = 1 + ((parseFloat(CONFIG_PRECOS.margemLucroPercentual) || 0) / 100);
+            const totalFinal = custoOperacional * fatorMargem;
+
+            return {
+                data, hora, horas, convidados, cidade, bairro, rua, tipoCopo,
+                drinksResumo, custoDrinks, totalCaixasGelo, totalSacosGelo, custoGelo,
+                custoCanudos, custoCopos, qtdBarmans, custoBarmans, qtdBarbacks, custoBarbacks,
+                km, custoFrete, custoOperacional, totalFinal
             };
-            convRange.addEventListener('input', (e) => updateConvidados(e.target.value));
-            convInput.addEventListener('input', (e) => updateConvidados(e.target.value));
+        }
 
-            // Duração (Passo 3)
-            const horasCustom = document.getElementById('w-horas-custom');
+        function renderWizardSummary() {
+            const calc = getOrcamentoCalculado();
+            const dataFmt = calc.data ? calc.data.split('-').reverse().join('/') : 'A definir';
+            const listaNomesDrinks = calc.drinksResumo.map(d => `${d.name} (${d.qtdLotes}x)`).join(', ');
+
+            document.getElementById('wizard-summary-details').innerHTML = `
+                <div class="p-3.5 rounded-xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Data &amp; Horário</span><strong class="text-sage">${dataFmt} às ${calc.hora} (${calc.horas}h)</strong></div>
+                <div class="p-3.5 rounded-xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Convidados &amp; Louça</span><strong class="text-sage">${calc.convidados} pessoas • ${calc.tipoCopo === 'vidro' ? 'Louça de Vidro' : 'Copos de Plástico 450ml'}</strong></div>
+                <div class="p-3.5 rounded-xl bg-white border border-sage/10 sm:col-span-2"><span class="text-xs text-ink/60 block">Local do Evento</span><strong class="text-sage">${calc.rua || 'Rua não informada'} — ${calc.bairro}, ${calc.cidade} (~${calc.km} km)</strong></div>
+                <div class="p-3.5 rounded-xl bg-white border border-sage/10 sm:col-span-2"><span class="text-xs text-ink/60 block">Drinks Selecionados</span><strong class="text-sage">${listaNomesDrinks}</strong></div>
+            `;
+
+            document.getElementById('wizard-price-breakdown').innerHTML = `
+                <div class="flex justify-between"><span>Insumos &amp; Lotes de Drinks (${calc.drinksResumo.length} opções)</span><strong>${formatBRL(calc.custoDrinks)}</strong></div>
+                <div class="flex justify-between"><span>Gelo (${calc.totalCaixasGelo} caixas / ${calc.totalSacosGelo} sacos)</span><strong>${formatBRL(calc.custoGelo)}</strong></div>
+                <div class="flex justify-between"><span>Canudos &amp; Descartáveis${calc.tipoCopo === 'plastico' ? ' (incl. copos 450ml)' : ''}</span><strong>${formatBRL(calc.custoCanudos + calc.custoCopos)}</strong></div>
+                <div class="flex justify-between"><span>Equipe (${calc.qtdBarmans} barman${calc.qtdBarmans > 1 ? 's' : ''}${calc.qtdBarbacks > 0 ? ` + ${calc.qtdBarbacks} barback` : ''})</span><strong>${formatBRL(calc.custoBarmans + calc.custoBarbacks)}</strong></div>
+                <div class="flex justify-between"><span>Transporte &amp; Estrutura (${calc.bairro})</span><strong>${formatBRL(calc.custoFrete)}</strong></div>
+                <div class="flex justify-between text-xs text-ink/60 pt-1"><span>Gestão, Curadoria &amp; Operação Pier 084</span><span>Incluso</span></div>
+            `;
+
+            document.getElementById('wizard-total-price').textContent = formatBRL(calc.totalFinal);
+        }
+
+        function updateWizardStep() {
+            document.querySelectorAll('.wizard-step').forEach(el => {
+                el.classList.toggle('active', parseInt(el.dataset.step, 10) === currentStep);
+            });
+            const pct = Math.round((currentStep / totalSteps) * 100);
+            document.getElementById('wizard-step-label').textContent = `Passo ${currentStep} de ${totalSteps}`;
+            document.getElementById('wizard-percent-label').textContent = `${pct}%`;
+            document.getElementById('wizard-progress-bar').style.width = `${pct}%`;
+            document.getElementById('wizard-prev').disabled = currentStep === 1;
+            document.getElementById('wizard-next').classList.toggle('hidden', currentStep === totalSteps);
+            document.getElementById('wizard-error').classList.add('hidden');
+            if (currentStep === 7) renderWizardDrinks();
+            if (currentStep === 8) renderWizardSummary();
+        }
+
+        function showWizardError(msg) {
+            const err = document.getElementById('wizard-error');
+            err.textContent = msg;
+            err.classList.remove('hidden');
+        }
+
+        function openWizardModal() {
+            const modal = document.getElementById('wizard-modal');
+            const backdrop = document.getElementById('wizard-modal-backdrop');
+            const content = document.getElementById('wizard-modal-content');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                content.classList.remove('opacity-0', 'scale-95');
+            });
+            updateWizardStep();
+        }
+
+        function closeWizardModal() {
+            const modal = document.getElementById('wizard-modal');
+            const backdrop = document.getElementById('wizard-modal-backdrop');
+            const content = document.getElementById('wizard-modal-content');
+            backdrop.classList.add('opacity-0');
+            content.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.body.style.overflow = '';
+            }, 250);
+        }
+
+        // ==================== INICIALIZAÇÃO GERAL ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadManagerOverrides();
+
+            // Faixa de promoção (gestor.html)
+            if (promoConfig.active && promoConfig.text) {
+                document.getElementById('promo-banner-text').textContent = promoConfig.text;
+                document.getElementById('promo-banner').classList.remove('hidden');
+                document.getElementById('navbar').style.top = '36px';
+            }
+
+            initCarousel();
+            renderDrinksGrid();
+            populateBairros();
+
+            // Navbar Scroll & Mobile Menu
+            window.addEventListener('scroll', () => {
+                document.getElementById('navbar').classList.toggle('navbar-scrolled', window.scrollY > 30);
+            });
+            const mobileMenu = document.getElementById('mobile-menu');
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                const isOpen = mobileMenu.style.maxHeight && mobileMenu.style.maxHeight !== '0px';
+                mobileMenu.style.maxHeight = isOpen ? '0px' : '400px';
+                document.getElementById('menu-icon-open').classList.toggle('hidden', !isOpen);
+                document.getElementById('menu-icon-close').classList.toggle('hidden', isOpen);
+            });
+            document.querySelectorAll('.mobile-link').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.style.maxHeight = '0px';
+                    document.getElementById('menu-icon-open').classList.remove('hidden');
+                    document.getElementById('menu-icon-close').classList.add('hidden');
+                });
+            });
+
+            // Scroll Reveal
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('active');
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+            // Filtros do cardápio
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderDrinksGrid(btn.dataset.filter);
+                });
+            });
+
+            // Modal de detalhes do drink
+            document.getElementById('modal-close').addEventListener('click', closeDrinkModal);
+            document.getElementById('modal-backdrop').addEventListener('click', closeDrinkModal);
+            document.getElementById('modal-cta').addEventListener('click', () => {
+                if (currentModalDrinkId != null) {
+                    selectedDrinkIds.add(currentModalDrinkId);
+                    renderWizardDrinks();
+                }
+                closeDrinkModal();
+                const wizardModal = document.getElementById('wizard-modal');
+                if (wizardModal.classList.contains('hidden')) openWizardModal();
+            });
+
+            // Abertura / Fechamento do Wizard
+            document.querySelectorAll('[data-open-wizard]').forEach(btn => btn.addEventListener('click', openWizardModal));
+            document.getElementById('wizard-modal-close').addEventListener('click', closeWizardModal);
+            document.getElementById('wizard-modal-backdrop').addEventListener('click', closeWizardModal);
+
+            // Interações dos passos
             document.querySelectorAll('.duracao-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.duracao-btn').forEach(b => b.classList.remove('selected'));
                     btn.classList.add('selected');
-                    const h = parseInt(btn.dataset.hours, 10);
-                    wizardState.horas = h;
-                    horasCustom.value = h;
-                });
-            });
-            horasCustom.addEventListener('input', (e) => {
-                const h = Math.max(2, parseInt(e.target.value, 10) || 2);
-                wizardState.horas = h;
-                document.querySelectorAll('.duracao-btn').forEach(b => {
-                    b.classList.toggle('selected', parseInt(b.dataset.hours, 10) === h);
+                    document.getElementById('w-horas-custom').value = btn.dataset.hours;
                 });
             });
 
-            // Frete / Localização Automática (Passo 5)
-            const cidadeSelect = document.getElementById('w-cidade');
-            const bairroSelect = document.getElementById('w-bairro-select');
-            const ruaInput = document.getElementById('w-rua');
-            const distPreview = document.getElementById('w-dist-preview');
-            const fretePreview = document.getElementById('w-frete-preview');
-            const formatBRL = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-
-            const updateFreteAuto = () => {
-                const cidade = cidadeSelect.value;
-                const bairro = bairroSelect.value;
-                const km = (DISTANCIAS_BAIRROS[cidade] && DISTANCIAS_BAIRROS[cidade][bairro]) || 10;
-                wizardState.cidade = cidade;
-                wizardState.bairroNome = bairro;
-                wizardState.km = km;
-                const frete = Math.ceil(km / 10) * CONFIG_PRECOS.fretePorCada10Km;
-                distPreview.textContent = `~ ${km} km`;
-                fretePreview.textContent = formatBRL(frete);
+            const rangeConv = document.getElementById('w-convidados-range');
+            const inputConv = document.getElementById('w-convidados');
+            const syncBarmans = (val) => {
+                const n = Math.max(10, parseInt(val, 10) || 50);
+                const b = Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarman));
+                document.getElementById('w-barmans-badge').textContent = b;
+                document.getElementById('w-barmans-text').textContent = `${b} ${b === 1 ? 'barman' : 'barmans'}`;
             };
+            rangeConv.addEventListener('input', e => { inputConv.value = e.target.value; syncBarmans(e.target.value); });
+            inputConv.addEventListener('input', e => { rangeConv.value = e.target.value; syncBarmans(e.target.value); });
+            syncBarmans(inputConv.value);
 
-            const populateBairros = (cidade) => {
-                bairroSelect.innerHTML = '';
-                const bairros = Object.keys(DISTANCIAS_BAIRROS[cidade] || {}).sort((a, b) => a.localeCompare(b, 'pt-BR'));
-                bairros.forEach(b => {
-                    const opt = document.createElement('option');
-                    opt.value = b;
-                    opt.textContent = b;
-                    bairroSelect.appendChild(opt);
-                });
-                updateFreteAuto();
-            };
+            document.getElementById('w-cidade').addEventListener('change', populateBairros);
+            document.getElementById('w-bairro-select').addEventListener('change', updateFretePreview);
 
-            cidadeSelect.addEventListener('change', () => populateBairros(cidadeSelect.value));
-            bairroSelect.addEventListener('change', updateFreteAuto);
-            populateBairros('Natal');
-
-            // Tipo de copos (Passo 6)
             document.querySelectorAll('.copo-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.copo-btn').forEach(b => b.classList.remove('selected'));
                     btn.classList.add('selected');
-                    wizardState.copo = btn.dataset.copo;
                 });
             });
 
-            // Cálculo completo do orçamento
-            const calcularOrcamento = () => {
-                const n = wizardState.convidados;
-                const h = wizardState.horas;
-                const qtdDrinks = Math.max(1, wizardState.drinks.length);
-                const barmans = Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarman));
-                const barbacks = wizardState.copo === 'vidro' ? Math.max(1, Math.ceil(n / CONFIG_PRECOS.convidadosPorBarback)) : 0;
-                const frete = Math.ceil(wizardState.km / 10) * CONFIG_PRECOS.fretePorCada10Km;
-
-                const custoInsumos = n * h * (CONFIG_PRECOS.insumoBasePorDrinkPorConvidadoHora * Math.min(qtdDrinks, 6) * 0.45 + 3.2);
-                const custoFrutasDescartaveis = n * CONFIG_PRECOS.frutasEDescartaveisPorConvidado;
-                const custoCopos = n * (wizardState.copo === 'vidro' ? CONFIG_PRECOS.custoLoucaVidroPorConvidado : CONFIG_PRECOS.custoCopoPlastico450mlPorConvidado);
-                const custoBarmans = barmans * h * CONFIG_PRECOS.maoDeObraBarmanPorHora;
-                const custoBarbacks = barbacks * h * CONFIG_PRECOS.maoDeObraBarbackPorHora;
-                const total = custoInsumos + custoFrutasDescartaveis + custoCopos + custoBarmans + custoBarbacks + frete;
-
-                return { barmans, barbacks, frete, custoInsumos, custoFrutasDescartaveis, custoCopos, custoBarmans, custoBarbacks, total };
-            };
-
-            const renderResumo = () => {
-                const calc = calcularOrcamento();
-                const drinksNomes = drinksData.filter(d => wizardState.drinks.includes(d.id)).map(d => d.name);
-                const dataFormatada = wizardState.data ? wizardState.data.split('-').reverse().join('/') : 'Não informada';
-                const copoLabel = wizardState.copo === 'vidro' ? 'Louça de vidro (sem custo de taça)' : 'Copos de plástico (450ml)';
-                const equipeLabel = calc.barbacks > 0
-                    ? `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'} + ${calc.barbacks} ${calc.barbacks === 1 ? 'barback' : 'barbacks'}`
-                    : `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'}`;
-
-                document.getElementById('wizard-summary-details').innerHTML = `
-                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Data &amp; Início</span><strong class="text-sage">${dataFormatada} às ${wizardState.hora}</strong></div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Duração &amp; Equipe</span><strong class="text-sage">${wizardState.horas}h • ${wizardState.convidados} pessoas (${equipeLabel})</strong></div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Local &amp; Distância</span><strong class="text-sage">${wizardState.rua}, ${wizardState.bairroNome} - ${wizardState.cidade} (~${wizardState.km} km)</strong></div>
-                    <div class="p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Copos / Louça</span><strong class="text-sage">${copoLabel}</strong></div>
-                    <div class="sm:col-span-2 p-3.5 rounded-2xl bg-white border border-sage/10"><span class="text-xs text-ink/60 block">Drinks escolhidos (${drinksNomes.length})</span><strong class="text-sage">${drinksNomes.join(', ')}</strong></div>
-                `;
-
-                const barbackRow = calc.barbacks > 0
-                    ? `<div class="flex justify-between"><span>Barback(s) para recolha e lavagem (${calc.barbacks} × ${wizardState.horas}h × R$ 25)</span><span>${formatBRL(calc.custoBarbacks)}</span></div>`
-                    : '';
-
-                document.getElementById('wizard-price-breakdown').innerHTML = `
-                    <div class="flex justify-between"><span>Insumos de bebidas (${wizardState.convidados} pessoas × ${wizardState.horas}h)</span><span>${formatBRL(calc.custoInsumos)}</span></div>
-                    <div class="flex justify-between"><span>Frutas frescas, gelo e descartáveis</span><span>${formatBRL(calc.custoFrutasDescartaveis)}</span></div>
-                    <div class="flex justify-between"><span>${copoLabel}</span><span>${formatBRL(calc.custoCopos)}</span></div>
-                    <div class="flex justify-between"><span>Barman(s) (${calc.barmans} × ${wizardState.horas}h × R$ 25)</span><span>${formatBRL(calc.custoBarmans)}</span></div>
-                    ${barbackRow}
-                    <div class="flex justify-between"><span>Transporte / Frete (Alecrim → ${wizardState.bairroNome}, ~${wizardState.km} km)</span><span>${formatBRL(calc.frete)}</span></div>
-                `;
-                document.getElementById('wizard-total-price').textContent = formatBRL(calc.total);
-            };
-
-            const showStep = (step) => {
-                errorBox.classList.add('hidden');
-                steps.forEach(s => s.classList.toggle('active', parseInt(s.dataset.step, 10) === step));
-                const pct = Math.round((step / totalSteps) * 100);
-                progressBar.style.width = `${pct}%`;
-                stepLabel.textContent = `Passo ${step} de ${totalSteps}`;
-                percentLabel.textContent = `${pct}%`;
-                prevBtn.disabled = step === 1;
-                nextBtn.classList.toggle('hidden', step === totalSteps);
-                if (step === totalSteps) renderResumo();
-            };
-
-            const validateStep = (step) => {
-                if (step === 1) {
-                    const val = document.getElementById('w-data').value;
-                    if (!val) return 'Por favor, selecione a data do evento.';
-                    wizardState.data = val;
+            // Navegação Avançar / Voltar
+            document.getElementById('wizard-prev').addEventListener('click', () => {
+                if (currentStep > 1) { currentStep--; updateWizardStep(); }
+            });
+            document.getElementById('wizard-next').addEventListener('click', () => {
+                if (currentStep === 1 && !document.getElementById('w-data').value) {
+                    return showWizardError('Por favor, selecione a data do evento.');
                 }
-                if (step === 2) {
-                    const val = document.getElementById('w-hora').value;
-                    if (!val) return 'Por favor, informe o horário de início.';
-                    wizardState.hora = val;
+                if (currentStep === 5 && !document.getElementById('w-rua').value.trim()) {
+                    return showWizardError('Por favor, informe a rua ou o nome do local do evento.');
                 }
-                if (step === 5) {
-                    const rua = ruaInput.value.trim();
-                    if (!rua) return 'Por favor, informe a rua ou o nome do local do evento.';
-                    wizardState.rua = rua;
+                if (currentStep === 7 && selectedDrinkIds.size === 0) {
+                    return showWizardError('Selecione pelo menos 1 drink para o cardápio.');
                 }
-                if (step === 7 && wizardState.drinks.length === 0) {
-                    return 'Selecione pelo menos 1 drink para compor o cardápio do seu evento.';
-                }
-                return null;
-            };
-
-            nextBtn.addEventListener('click', () => {
-                const err = validateStep(currentStep);
-                if (err) {
-                    errorBox.textContent = err;
-                    errorBox.classList.remove('hidden');
-                    return;
-                }
-                if (currentStep < totalSteps) {
-                    currentStep++;
-                    showStep(currentStep);
-                }
+                if (currentStep < totalSteps) { currentStep++; updateWizardStep(); }
             });
 
-            prevBtn.addEventListener('click', () => {
-                if (currentStep > 1) {
-                    currentStep--;
-                    showStep(currentStep);
-                }
-            });
-
-            // Gerar link e abrir WhatsApp
+            // Enviar Orçamento para o WhatsApp
             document.getElementById('btn-whatsapp-confirm').addEventListener('click', () => {
-                const calc = calcularOrcamento();
-                const drinksNomes = drinksData.filter(d => wizardState.drinks.includes(d.id)).map(d => d.name).join(', ');
-                const dataFormatada = wizardState.data ? wizardState.data.split('-').reverse().join('/') : '-';
-                const copoLabel = wizardState.copo === 'vidro' ? 'Louça de vidro' : 'Copos de plástico (450ml)';
-                const equipeLabel = calc.barbacks > 0
-                    ? `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'} + ${calc.barbacks} ${calc.barbacks === 1 ? 'barback' : 'barbacks'}`
-                    : `${calc.barmans} ${calc.barmans === 1 ? 'barman' : 'barmans'}`;
-
-                const msg = `Olá, *PIER 084 BAR*! 🍹\nAcabei de montar um orçamento online no site e gostaria de confirmar:\n\n` +
-                    `📅 *Data:* ${dataFormatada}\n` +
-                    `⏰ *Início:* ${wizardState.hora} (${wizardState.horas}h de serviço)\n` +
-                    `👥 *Convidados:* ${wizardState.convidados} pessoas (${equipeLabel})\n` +
-                    `📍 *Local:* ${wizardState.rua}, ${wizardState.bairroNome} - ${wizardState.cidade} (~${wizardState.km} km do Alecrim)\n` +
-                    `🥂 *Copos:* ${copoLabel}\n` +
-                    `🍸 *Drinks escolhidos:* ${drinksNomes}\n\n` +
-                    `💰 *Valor Estimado:* ${formatBRL(calc.total)}`;
-
+                const c = getOrcamentoCalculado();
+                const dataFmt = c.data ? c.data.split('-').reverse().join('/') : 'A definir';
+                const drinksTxt = c.drinksResumo.map(d => `- ${d.name}`).join('\n');
+                const msg = `Olá, *PIER 084 BAR*! Fiz uma simulação no site e gostaria de fechar meu orçamento:\n\n` +
+                    `📅 *Data:* ${dataFmt} às ${c.hora}\n` +
+                    `⏱️ *Duração:* ${c.horas} horas\n` +
+                    `👥 *Convidados:* ${c.convidados} pessoas\n` +
+                    `📍 *Local:* ${c.rua} — ${c.bairro}, ${c.cidade}\n` +
+                    `🥂 *Louça:* ${c.tipoCopo === 'vidro' ? 'Louça de Vidro (com barback)' : 'Copos de Plástico 450ml'}\n` +
+                    `🍸 *Drinks escolhidos:*\n${drinksTxt}\n\n` +
+                    `💰 *Estimativa total:* ${formatBRL(c.totalFinal)}`;
                 const url = `https://wa.me/${CONFIG_PRECOS.whatsappNumero}?text=${encodeURIComponent(msg)}`;
-                window.open(url, '_blank', 'noopener,noreferrer');
+                window.open(url, '_blank');
             });
-
-            showStep(1);
         });
     </script>
 </body>
