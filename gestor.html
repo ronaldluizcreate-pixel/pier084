@@ -196,6 +196,29 @@
 
         <!-- ========== ABA 2: CARROSSEL PAISAGEM ========== -->
         <section id="tab-carrossel" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <!-- Imagem de Destaque do Hero (com legenda @pier084bar) -->
+            <div class="mb-8 p-5 rounded-2xl bg-cream border border-sage/15">
+                <div class="mb-3">
+                    <h3 class="font-display font-bold text-lg text-sage">Foto de Destaque Principal (Recorte @pier084bar)</h3>
+                    <p class="text-xs text-ink/70">Essa é a foto vertical grande na capa do site, junto ao selo do Instagram.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                    <div class="w-28 aspect-[4/5] rounded-2xl overflow-hidden bg-cream-dark border border-sage/10 flex-shrink-0">
+                        <img id="hero-img-preview" src="" alt="Preview Foto Destaque" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/320x400/3A5A51/FBF8F3?text=Hero'">
+                    </div>
+                    <div class="flex-grow w-full space-y-2.5">
+                        <input type="text" id="cfg-hero-img-url" placeholder="URL da foto principal" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <label class="px-4 py-2 rounded-xl bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
+                                Subir Foto Destaque
+                                <input type="file" accept="image/*" id="cfg-hero-img-file" class="hidden">
+                            </label>
+                            <span class="text-[11px] text-ink/55">Recomendado: foto vertical (4:5). Reduzida automaticamente ao enviar.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
                 <div>
                     <h2 class="font-display font-extrabold text-2xl text-sage">Carrossel de Fotos Paisagem</h2>
@@ -286,6 +309,7 @@
             carouselConfig: {
                 autoPlayIntervalMs: 4500
             },
+            heroImage: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1000&q=85',
             carousel: [
                 {
                     src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
@@ -344,6 +368,7 @@
                         state = {
                             precos: { ...DEFAULT_DATA.precos, ...(parsed.precos || {}) },
                             carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(parsed.carouselConfig || {}) },
+                            heroImage: parsed.heroImage || DEFAULT_DATA.heroImage,
                             carousel: Array.isArray(parsed.carousel) ? parsed.carousel : DEFAULT_DATA.carousel,
                             drinks: Array.isArray(parsed.drinks)
                                 ? parsed.drinks.map(d => ({ custoPorLote30: 100.00, pessoasPorLote: 30, kitDescricao: '', ...d }))
@@ -365,6 +390,7 @@
                     state = {
                         precos: { ...DEFAULT_DATA.precos, ...(parsed.precos || {}) },
                         carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(parsed.carouselConfig || {}) },
+                        heroImage: parsed.heroImage || DEFAULT_DATA.heroImage,
                         carousel: Array.isArray(parsed.carousel) ? parsed.carousel : DEFAULT_DATA.carousel,
                         drinks: Array.isArray(parsed.drinks)
                             ? parsed.drinks.map(d => ({
@@ -459,6 +485,9 @@
 
         function renderCarousel() {
             document.getElementById('cfg-carousel-interval').value = state.carouselConfig.autoPlayIntervalMs;
+            const heroUrl = state.heroImage || DEFAULT_DATA.heroImage;
+            document.getElementById('cfg-hero-img-url').value = heroUrl;
+            document.getElementById('hero-img-preview').src = heroUrl;
             const list = document.getElementById('carousel-list');
             list.innerHTML = '';
 
@@ -663,6 +692,19 @@
 
             document.getElementById('btn-save-all').addEventListener('click', saveAll);
 
+            document.getElementById('cfg-hero-img-url').addEventListener('input', (e) => {
+                state.heroImage = e.target.value.trim();
+                document.getElementById('hero-img-preview').src = state.heroImage;
+            });
+
+            document.getElementById('cfg-hero-img-file').addEventListener('change', (e) => {
+                readImageFile(e.target.files[0], (dataUrl) => {
+                    state.heroImage = dataUrl;
+                    document.getElementById('cfg-hero-img-url').value = dataUrl;
+                    document.getElementById('hero-img-preview').src = dataUrl;
+                }, 900, 0.72);
+            });
+
             document.getElementById('btn-add-slide').addEventListener('click', () => {
                 state.carousel.push({
                     src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
@@ -730,6 +772,7 @@
                         state = {
                             precos: { ...DEFAULT_DATA.precos, ...(imported.precos || {}) },
                             carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(imported.carouselConfig || {}) },
+                            heroImage: imported.heroImage || DEFAULT_DATA.heroImage,
                             carousel: Array.isArray(imported.carousel) ? imported.carousel : DEFAULT_DATA.carousel,
                             drinks: Array.isArray(imported.drinks) ? imported.drinks : DEFAULT_DATA.drinks,
                             promo: { ...DEFAULT_DATA.promo, ...(imported.promo || {}) }
