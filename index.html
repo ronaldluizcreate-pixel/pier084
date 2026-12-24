@@ -1293,7 +1293,7 @@
             const idx = drinksData.findIndex(d => d.id === drink.id);
 
             const imgEl = document.getElementById('modal-img');
-            imgEl.src = drink.image;
+            imgEl.src = drink.detailImage || drink.image;
             imgEl.alt = drink.name;
 
             // Paleta de destaque por drink para o título em camada de fundo
