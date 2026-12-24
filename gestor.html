@@ -131,7 +131,7 @@
             <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                 <div>
                     <h2 class="font-display font-extrabold text-2xl text-sage">Configurações de Preços e Orçamento</h2>
-                    <p class="text-sm text-ink/70 mt-1">Todos os parâmetros da nova lógica (gelo em caixas, descartáveis, equipe, frete e margem de lucro).</p>
+                    <p class="text-sm text-ink/70 mt-1">Todos os parâmetros da lógica (gelo em caixas, descartáveis, equipe, frete e margem de lucro).</p>
                 </div>
                 <button type="button" id="btn-reset-defaults" class="px-4 py-2 rounded-full border border-terracotta/30 bg-terracotta/10 text-terracotta font-display font-bold text-xs hover:bg-terracotta hover:text-white transition-colors">
                     Restaurar Padrões
@@ -212,12 +212,420 @@
                     <div class="flex-grow w-full space-y-2.5">
                         <input type="text" id="cfg-hero-img-url" placeholder="URL da foto principal" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
                         <div class="flex flex-wrap items-center gap-2">
+                            <label class="px-4 py-2 rounded-xl bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
+                                Subir Foto Destaque
+                                <input type="file" accept="image/*" id="cfg-hero-img-file" class="hidden">
+                            </label>
+                            <span class="text-[11px] text-ink/55">Recomendado: foto vertical (4:5). Reduzida automaticamente ao enviar.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Carrossel de Fotos Paisagem</h2>
+                    <p class="text-sm text-ink/70 mt-1">Adicione fotos do seu dispositivo ou via URL para exibir no topo do site.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 text-xs text-ink/70">
+                        <label for="cfg-carousel-interval" class="font-display font-bold text-sage">Tempo (ms):</label>
+                        <input type="number" step="500" min="1500" id="cfg-carousel-interval" class="w-24 px-3 py-2 rounded-xl bg-cream border border-sage/15 outline-none text-xs font-semibold">
+                    </div>
+                    <button type="button" id="btn-add-slide" class="px-5 py-2.5 rounded-full bg-sunset text-cream font-display font-bold text-xs sm:text-sm hover:bg-terracotta-deep transition-colors">
+                        + Adicionar Slide
+                    </button>
+                </div>
+            </div>
+            <div id="carousel-list" class="space-y-4"></div>
+        </section>
+
+        <!-- ========== ABA 3: CARDÁPIO & LOTES ========== -->
+        <section id="tab-cardapio" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="font-display font-extrabold text-2xl text-sage">Cardápio &amp; Custo por Lote</h2>
+                    <p class="text-sm text-ink/70 mt-1">Edite ingredientes, <strong>foto da grade (JPG)</strong>, <strong>PNG recortado dos detalhes</strong>, categoria e custo por lote.</p>
+                </div>
+                <button type="button" id="btn-add-drink" class="px-5 py-2.5 rounded-full bg-sunset text-cream font-display font-bold text-xs sm:text-sm hover:bg-terracotta-deep transition-colors">
+                    + Novo Drink
+                </button>
+            </div>
+            <div id="drinks-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========== ABA 4: NOSSO PADRÃO (ESTRUTURA & MATERIAIS) ========== -->
+        <section id="tab-estrutura" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="mb-6">
+                <h2 class="font-display font-extrabold text-2xl text-sage">Seção "Nosso Padrão" (Estrutura &amp; Materiais)</h2>
+                <p class="text-sm text-ink/70 mt-1">Troque as fotos dos 4 cards de estrutura (Balcão, Taças, Utensílios e Insumos) com compressão automática.</p>
+            </div>
+            <div id="estrutura-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
+
+        <!-- ========== ABA 5: FAIXA DE PROMOÇÃO ========== -->
+        <section id="tab-promocao" class="panel-section bg-white rounded-3xl border border-sage/10 p-6 sm:p-8 shadow-sm">
+            <div class="mb-6">
+                <h2 class="font-display font-extrabold text-2xl text-sage">Faixa de Promoção no Topo do Site</h2>
+                <p class="text-sm text-ink/70 mt-1">Ative uma mensagem promocional para destacar condições especiais aos visitantes.</p>
+            </div>
+
+            <div class="space-y-5 max-w-2xl">
+                <label class="inline-flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" id="promo-active" class="w-5 h-5 accent-[#E67E45] rounded">
+                    <span class="font-display font-bold text-sage text-sm">Exibir faixa de promoção no site</span>
+                </label>
+
+                <div>
+                    <label class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-2">Texto da Promoção</label>
+                    <input type="text" id="promo-text" placeholder="Ex: 🔥 10% OFF para eventos fechados neste mês!" class="w-full px-4 py-3 rounded-xl bg-cream border border-sage/15 focus:border-sunset outline-none text-sm font-medium">
+                </div>
+
+                <div>
+                    <span class="block text-xs font-display font-bold uppercase tracking-wider text-ink/60 mb-2">Pré-visualização</span>
+                    <div id="promo-preview" class="rounded-xl bg-sage text-cream text-center text-xs sm:text-sm font-display font-semibold py-2.5 px-4 shadow-sm">
+                        Sua mensagem promocional aparecerá aqui
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== JAVASCRIPT DO GESTOR ==================== -->
+    <script>
+        const STORAGE_KEY = 'pier084_site_data_v1';
+
+        // 🔗 CREDENCIAIS DO SUPABASE (Publishable key — nunca usar a secret key no front-end)
+        const SUPABASE_URL = 'https://mjczcycnolipfwmgcboz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_A2VOrH1CRd-dg1b04Wb76Q_QHJ3LSZ6';
+        const supabaseClient = (window.supabase && SUPABASE_URL.includes('supabase.co'))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+            : null;
+
+        const DEFAULT_DATA = {
+            precos: {
+                whatsappNumero: '5584999999999',
+                convidadosPorLoteDrink: 30,
+                precoSacoGelo: 8.00,
+                sacosPorCaixaGelo: 6,
+                canudosPorConvidado: 0.50,
+                custoLoucaVidroPorConvidado: 0.00,
+                custoCopoPlastico450mlPorConvidado: 4.50,
+                maoDeObraBarmanPorHora: 25.00,
+                maoDeObraBarbackPorHora: 25.00,
+                convidadosPorBarman: 50,
+                convidadosPorBarback: 100,
+                fretePorCada10Km: 100.00,
+                margemLucroPercentual: 40
+            },
+            carouselConfig: {
+                autoPlayIntervalMs: 4500
+            },
+            heroImage: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1000&q=85',
+            carousel: [
+                {
+                    src: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Coquetelaria ao Pôr do Sol',
+                    subtitle: 'Drinks autorais preparados ao vivo no seu evento'
+                },
+                {
+                    src: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Clássicos & Refrescantes',
+                    subtitle: 'Insumos 100% frescos e taçaria de cristal'
+                },
+                {
+                    src: 'https://images.unsplash.com/photo-1470337458703-46ad1756a187?auto=format&fit=crop&w=1200&q=80',
+                    title: 'Estrutura Completa',
+                    subtitle: 'Balcão móvel e equipe especializada em Natal e região'
+                }
+            ],
+            drinks: [
+                { id: 1, name: 'Aperol Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', custoPorLote30: 170.00, pessoasPorLote: 30, kitDescricao: '1 Aperol (R$58) + 3 espumantes brut (R$99) + 2 águas com gás (R$6)', ingredients: 'Aperol, espumante, água com gás e laranja.', image: 'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 2, name: 'Ramazzotti Spritz', category: 'spritz', categoryLabel: 'Spritz & Leve', custoPorLote30: 190.00, pessoasPorLote: 30, kitDescricao: '1 Ramazzotti Rosato (R$85) + 3 espumantes brut (R$99) + 2 águas com gás (R$6)', ingredients: 'Ramazzotti Rosato, espumante e água com gás.', image: 'https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 3, name: 'Mojito', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 107.00, pessoasPorLote: 30, kitDescricao: '2 Rum branco (R$80) + 6 águas com gás (R$18) + açúcar/xarope (R$9)', ingredients: 'Rum branco, hortelã, limão, açúcar e água com gás.', image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 4, name: 'Fitzgerald', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 110.00, pessoasPorLote: 30, kitDescricao: '1 Gin (R$75) + xarope de açúcar (R$15) + dose de Angostura (R$20)', ingredients: 'Gin, limão siciliano, xarope de açúcar e Angostura.', image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 5, name: 'Caipirinha', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 70.00, pessoasPorLote: 30, kitDescricao: '2 Cachaças (R$60) + açúcar base (R$10)', ingredients: 'Cachaça, limão fresco e açúcar. Variações com frutas da estação.', image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 6, name: 'Caipiroska', category: 'citricos', categoryLabel: 'Cítrico & Refrescante', custoPorLote30: 90.00, pessoasPorLote: 30, kitDescricao: '2 Vodkas (R$80) + açúcar base (R$10)', ingredients: 'Vodka, limão fresco e açúcar, para realçar a fruta.', image: 'https://images.unsplash.com/photo-1556679344-c7306c1976bc?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 7, name: 'Sex on the Beach', category: 'tropicais', categoryLabel: 'Tropical', custoPorLote30: 80.00, pessoasPorLote: 30, kitDescricao: '1 Vodka (R$45) + suco de pêssego (R$15) + suco de laranja e groselha (R$20)', ingredients: 'Vodka, suco de pêssego, suco de laranja e groselha ou cranberry.', image: 'https://images.unsplash.com/photo-1546171753-97d7676e4602?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 8, name: 'Piña Colada', category: 'tropicais', categoryLabel: 'Tropical', custoPorLote30: 95.00, pessoasPorLote: 30, kitDescricao: '1 Rum (R$45) + leite de coco (R$25) + suco de abacaxi (R$25)', ingredients: 'Rum, leite de coco e suco de abacaxi.', image: 'https://images.unsplash.com/photo-1596464716127-f2a82984de30?auto=format&fit=crop&w=800&q=80', detailImage: '' },
+                { id: 9, name: 'Negroni', category: 'classicos', categoryLabel: 'Clássico Intenso', custoPorLote30: 175.00, pessoasPorLote: 30, kitDescricao: '1 Gin (R$75) + 1 Campari (R$55) + 1 Vermute tinto (R$45)', ingredients: 'Gin, Campari e vermute tinto, finalizado com casca de laranja.', image: 'https://images.unsplash.com/photo-1514361892635-6b07e31e75f9?auto=format&fit=crop&w=800&q=80', detailImage: '' }
+            ],
+            estrutura: [
+                { id: 1, label: '01 • Estação', title: 'Balcão de Bar Móvel', image: 'https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=800&q=80' },
+                { id: 2, label: '02 • Taçaria', title: 'Taças de Cristal', image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80' },
+                { id: 3, label: '03 • Ferramentas', title: 'Utensílios Profissionais', image: 'https://images.unsplash.com/photo-1575037614876-c38a4d44f5b8?auto=format&fit=crop&w=800&q=80' },
+                { id: 4, label: '04 • Frescor', title: 'Insumos & Guarnições', image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=800&q=80' }
+            ],
+            promo: {
+                active: false,
+                text: '🔥 10% OFF para eventos fechados neste mês!'
+            }
+        };
+
+        const CATEGORY_LABELS = {
+            spritz: 'Spritz & Leve',
+            citricos: 'Cítrico & Refrescante',
+            tropicais: 'Tropical',
+            classicos: 'Clássico Intenso'
+        };
+
+        let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+        async function loadState() {
+            // 1. Tenta carregar do Supabase (fonte principal em tempo real)
+            if (supabaseClient) {
+                try {
+                    const { data: row, error } = await supabaseClient
+                        .from('site_config')
+                        .select('data')
+                        .eq('id', 1)
+                        .single();
+
+                    if (!error && row && row.data && Object.keys(row.data).length > 0) {
+                        const parsed = row.data;
+                        state = {
+                            precos: { ...DEFAULT_DATA.precos, ...(parsed.precos || {}) },
+                            carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(parsed.carouselConfig || {}) },
+                            heroImage: parsed.heroImage || DEFAULT_DATA.heroImage,
+                            carousel: Array.isArray(parsed.carousel) ? parsed.carousel : DEFAULT_DATA.carousel,
+                            drinks: Array.isArray(parsed.drinks)
+                                ? parsed.drinks.map(d => ({ custoPorLote30: 100.00, pessoasPorLote: 30, kitDescricao: '', detailImage: '', ...d }))
+                                : DEFAULT_DATA.drinks,
+                            estrutura: Array.isArray(parsed.estrutura) && parsed.estrutura.length ? parsed.estrutura : DEFAULT_DATA.estrutura,
+                            promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) }
+                        };
+                        return;
+                    }
+                } catch (e) {
+                    console.warn('Erro ao ler do Supabase, tentando localStorage:', e);
+                }
+            }
+
+            // 2. Fallback: localStorage
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        precos: { ...DEFAULT_DATA.precos, ...(parsed.precos || {}) },
+                        carouselConfig: { ...DEFAULT_DATA.carouselConfig, ...(parsed.carouselConfig || {}) },
+                        heroImage: parsed.heroImage || DEFAULT_DATA.heroImage,
+                        carousel: Array.isArray(parsed.carousel) ? parsed.carousel : DEFAULT_DATA.carousel,
+                        drinks: Array.isArray(parsed.drinks)
+                            ? parsed.drinks.map(d => ({
+                                custoPorLote30: 100.00,
+                                pessoasPorLote: 30,
+                                kitDescricao: '',
+                                detailImage: '',
+                                ...d
+                            }))
+                            : DEFAULT_DATA.drinks,
+                        estrutura: Array.isArray(parsed.estrutura) && parsed.estrutura.length ? parsed.estrutura : DEFAULT_DATA.estrutura,
+                        promo: { ...DEFAULT_DATA.promo, ...(parsed.promo || {}) }
+                    };
+                }
+            } catch (e) {
+                console.error('Erro ao ler dados salvos:', e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function renderPrecos() {
+            document.getElementById('cfg-whatsapp').value = state.precos.whatsappNumero;
+            document.getElementById('cfg-conv-lote').value = state.precos.convidadosPorLoteDrink;
+            document.getElementById('cfg-margem').value = state.precos.margemLucroPercentual;
+            document.getElementById('cfg-preco-gelo').value = state.precos.precoSacoGelo;
+            document.getElementById('cfg-sacos-caixa').value = state.precos.sacosPorCaixaGelo;
+            document.getElementById('cfg-canudos').value = state.precos.canudosPorConvidado;
+            document.getElementById('cfg-copo-plastico').value = state.precos.custoCopoPlastico450mlPorConvidado;
+            document.getElementById('cfg-barman-hora').value = state.precos.maoDeObraBarmanPorHora;
+            document.getElementById('cfg-barback-hora').value = state.precos.maoDeObraBarbackPorHora;
+            document.getElementById('cfg-conv-barman').value = state.precos.convidadosPorBarman;
+            document.getElementById('cfg-conv-barback').value = state.precos.convidadosPorBarback;
+            document.getElementById('cfg-frete-10km').value = state.precos.fretePorCada10Km;
+        }
+
+        function collectPrecos() {
+            state.precos.whatsappNumero = document.getElementById('cfg-whatsapp').value.trim();
+            state.precos.convidadosPorLoteDrink = Math.max(1, parseInt(document.getElementById('cfg-conv-lote').value, 10) || 30);
+            state.precos.margemLucroPercentual = Math.max(0, parseFloat(document.getElementById('cfg-margem').value) || 0);
+            state.precos.precoSacoGelo = Math.max(0, parseFloat(document.getElementById('cfg-preco-gelo').value) || 0);
+            state.precos.sacosPorCaixaGelo = Math.max(1, parseInt(document.getElementById('cfg-sacos-caixa').value, 10) || 6);
+            state.precos.canudosPorConvidado = Math.max(0, parseFloat(document.getElementById('cfg-canudos').value) || 0);
+            state.precos.custoCopoPlastico450mlPorConvidado = Math.max(0, parseFloat(document.getElementById('cfg-copo-plastico').value) || 0);
+            state.precos.maoDeObraBarmanPorHora = Math.max(0, parseFloat(document.getElementById('cfg-barman-hora').value) || 0);
+            state.precos.maoDeObraBarbackPorHora = Math.max(0, parseFloat(document.getElementById('cfg-barback-hora').value) || 0);
+            state.precos.convidadosPorBarman = Math.max(1, parseInt(document.getElementById('cfg-conv-barman').value, 10) || 50);
+            state.precos.convidadosPorBarback = Math.max(1, parseInt(document.getElementById('cfg-conv-barback').value, 10) || 100);
+            state.precos.fretePorCada10Km = Math.max(0, parseFloat(document.getElementById('cfg-frete-10km').value) || 0);
+        }
+
+        // Comprime imagens e preserva transparência (WebP/PNG) para arquivos PNG/WebP
+        function readImageFile(file, callback, maxWidth = 800, quality = 0.75) {
+            if (!file) return;
+            const isTransparentType = file.type === 'image/png' || file.type === 'image/webp' || /\.(png|webp)$/i.test(file.name || '');
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+
+                        if (isTransparentType) {
+                            ctx.clearRect(0, 0, width, height);
+                            ctx.drawImage(img, 0, 0, width, height);
+                            // Tenta WebP transparente (até 5x menor que PNG); fallback para PNG
+                            let dataUrl = canvas.toDataURL('image/webp', quality);
+                            if (!dataUrl.startsWith('data:image/webp')) {
+                                dataUrl = canvas.toDataURL('image/png');
+                            }
+                            callback(dataUrl);
+                            showToast('Imagem transparente otimizada!');
+                        } else {
+                            ctx.fillStyle = '#FFFFFF';
+                            ctx.fillRect(0, 0, width, height);
+                            ctx.drawImage(img, 0, 0, width, height);
+                            callback(canvas.toDataURL('image/jpeg', quality));
+                            showToast('Imagem comprimida automaticamente!');
+                        }
+                    } catch (err) {
+                        console.error('Erro ao comprimir imagem:', err);
+                        callback(e.target.result);
+                    }
+                };
+                img.onerror = () => callback(e.target.result);
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderCarousel() {
+            document.getElementById('cfg-carousel-interval').value = state.carouselConfig.autoPlayIntervalMs;
+            const heroUrl = state.heroImage || DEFAULT_DATA.heroImage;
+            document.getElementById('cfg-hero-img-url').value = heroUrl;
+            document.getElementById('hero-img-preview').src = heroUrl;
+            const list = document.getElementById('carousel-list');
+            list.innerHTML = '';
+
+            state.carousel.forEach((slide, idx) => {
+                const row = document.createElement('div');
+                row.className = 'p-4 rounded-2xl bg-cream border border-sage/15 grid grid-cols-1 md:grid-cols-12 gap-4 items-center';
+                row.innerHTML = `
+                    <div class="md:col-span-3 aspect-[16/9] rounded-xl overflow-hidden bg-cream-dark border border-sage/10">
+                        <img src="${slide.src}" alt="Preview" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/3A5A51/FBF8F3?text=Slide+${idx + 1}'">
+                    </div>
+                    <div class="md:col-span-8 space-y-2.5">
+                        <input type="text" data-slide-title="${idx}" value="${slide.title || ''}" placeholder="Título do slide" class="w-full px-3.5 py-2 rounded-xl bg-white border border-sage/15 text-sm font-semibold text-sage outline-none focus:border-sunset">
+                        <input type="text" data-slide-sub="${idx}" value="${slide.subtitle || ''}" placeholder="Subtítulo" class="w-full px-3.5 py-2 rounded-xl bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" data-slide-src="${idx}" value="${slide.src || ''}" placeholder="URL da imagem" class="flex-grow min-w-[200px] px-3.5 py-2 rounded-xl bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                            <label class="px-3.5 py-2 rounded-xl bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
+                                Subir Foto
+                                <input type="file" accept="image/*" data-slide-file="${idx}" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                    <div class="md:col-span-1 flex md:justify-end">
+                        <button type="button" data-slide-del="${idx}" class="px-3 py-2 rounded-xl bg-terracotta/15 text-terracotta text-xs font-display font-bold hover:bg-terracotta hover:text-white transition-colors">Remover</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+
+            list.querySelectorAll('[data-slide-title]').forEach(el => {
+                el.addEventListener('input', e => { state.carousel[e.target.dataset.slideTitle].title = e.target.value; });
+            });
+            list.querySelectorAll('[data-slide-sub]').forEach(el => {
+                el.addEventListener('input', e => { state.carousel[e.target.dataset.slideSub].subtitle = e.target.value; });
+            });
+            list.querySelectorAll('[data-slide-src]').forEach(el => {
+                el.addEventListener('input', e => {
+                    state.carousel[e.target.dataset.slideSrc].src = e.target.value;
+                    renderCarousel();
+                });
+            });
+            list.querySelectorAll('[data-slide-file]').forEach(el => {
+                el.addEventListener('change', e => {
+                    const idx = e.target.dataset.slideFile;
+                    readImageFile(e.target.files[0], (dataUrl) => {
+                        state.carousel[idx].src = dataUrl;
+                        renderCarousel();
+                    }, 900, 0.72);
+                });
+            });
+            list.querySelectorAll('[data-slide-del]').forEach(el => {
+                el.addEventListener('click', e => {
+                    state.carousel.splice(parseInt(e.target.dataset.slideDel, 10), 1);
+                    renderCarousel();
+                });
+            });
+        }
+
+        function renderDrinks() {
+            const list = document.getElementById('drinks-list');
+            list.innerHTML = '';
+
+            state.drinks.forEach((drink, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 rounded-2xl bg-cream border border-sage/15 flex flex-col gap-3';
+                card.innerHTML = `
+                    <div class="flex items-start gap-3.5">
+                        <div class="w-20 h-20 rounded-xl overflow-hidden bg-cream-dark flex-shrink-0 border border-sage/10">
+                            <img src="${drink.image}" alt="${drink.name}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/150x150/3A5A51/FBF8F3?text=084'">
+                        </div>
+                        <div class="flex-grow space-y-2 min-w-0">
+                            <input type="text" data-drink-name="${idx}" value="${drink.name || ''}" placeholder="Nome do drink" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-sm font-display font-bold text-sage outline-none focus:border-sunset">
+                            <div class="grid grid-cols-3 gap-2">
+                                <select data-drink-cat="${idx}" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
+                                    <option value="spritz" ${drink.category === 'spritz' ? 'selected' : ''}>Spritz &amp; Leve</option>
+                                    <option value="citricos" ${drink.category === 'citricos' ? 'selected' : ''}>Cítrico &amp; Refrescante</option>
+                                    <option value="tropicais" ${drink.category === 'tropicais' ? 'selected' : ''}>Tropical</option>
+                                    <option value="classicos" ${drink.category === 'classicos' ? 'selected' : ''}>Clássico Intenso</option>
+                                </select>
+                                <div class="flex items-center gap-1 bg-white border border-sage/15 rounded-lg px-2 py-1" title="Custo por lote">
+                                    <span class="text-[11px] font-bold text-sage">R$</span>
+                                    <input type="number" step="1" min="0" data-drink-lote="${idx}" value="${drink.custoPorLote30 ?? 100}" class="w-full text-xs font-bold text-sunset outline-none bg-transparent">
+                                </div>
+                                <div class="flex items-center gap-1 bg-white border border-sage/15 rounded-lg px-2 py-1" title="Quantas pessoas 1 lote supre">
+                                    <span class="text-[10px] font-bold text-ink/60">p/</span>
+                                    <input type="number" step="5" min="1" data-drink-pessoas="${idx}" value="${drink.pessoasPorLote ?? 30}" class="w-full text-xs font-bold text-sage outline-none bg-transparent">
+                                    <span class="text-[10px] text-ink/60">pess</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="text" data-drink-kit="${idx}" value="${drink.kitDescricao || ''}" placeholder="Descrição do kit/lote (ex: 1 Aperol + 3 espumantes...)" class="w-full px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs text-ink/80 outline-none focus:border-sunset">
+                    <textarea data-drink-ing="${idx}" rows="2" placeholder="Ingredientes e descrição exibidos no cardápio" class="w-full px-3 py-2 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">${drink.ingredients || ''}</textarea>
+
+                    <!-- Foto da Grade (JPG/ambiente) -->
+                    <div class="flex flex-wrap items-center gap-2">
                         <input type="text" data-drink-img="${idx}" value="${drink.image || ''}" placeholder="URL da foto da grade (JPG/ambiente)" class="flex-grow min-w-[160px] px-3 py-1.5 rounded-lg bg-white border border-sage/15 text-xs outline-none focus:border-sunset">
                         <label class="px-3 py-1.5 rounded-lg bg-sage text-cream text-xs font-display font-semibold cursor-pointer hover:bg-sunset transition-colors">
                             Subir Foto da Grade
                             <input type="file" accept="image/*" data-drink-file="${idx}" class="hidden">
                         </label>
                     </div>
+
+                    <!-- PNG dos Detalhes (fundo transparente) -->
                     <div class="flex flex-wrap items-center gap-2">
                         <div class="w-10 h-10 rounded-lg overflow-hidden bg-sage/10 flex-shrink-0 border border-sage/15 flex items-center justify-center">
                             <img src="${drink.detailImage || drink.image || ''}" alt="PNG ${drink.name}" class="w-full h-full object-contain" onerror="this.src='https://placehold.co/80x80/3A5A51/FBF8F3?text=PNG'">
@@ -258,7 +666,6 @@
             list.querySelectorAll('[data-drink-img]').forEach(el => {
                 el.addEventListener('input', e => {
                     state.drinks[e.target.dataset.drinkImg].image = e.target.value;
-                    renderDrinks();
                 });
             });
             list.querySelectorAll('[data-drink-file]').forEach(el => {
@@ -325,7 +732,6 @@
             list.querySelectorAll('[data-est-img]').forEach(el => {
                 el.addEventListener('input', e => {
                     state.estrutura[e.target.dataset.estImg].image = e.target.value.trim();
-                    renderEstrutura();
                 });
             });
 
@@ -348,6 +754,11 @@
 
         async function saveAll() {
             try {
+                collectPrecos();
+                state.carouselConfig.autoPlayIntervalMs = Math.max(1500, parseInt(document.getElementById('cfg-carousel-interval').value, 10) || 4500);
+                state.promo.active = document.getElementById('promo-active').checked;
+                state.promo.text = document.getElementById('promo-text').value.trim();
+
                 // Salva localmente como cache (se estourar os 5MB do navegador, apenas ignora e salva no Supabase)
                 try {
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -372,7 +783,7 @@
                 }
             } catch (e) {
                 console.error('Erro ao salvar:', e);
-                showToast(`Erro ao salvar: ${e.message || 'imagens muito grandes podem exceder o limite.'}`);
+                showToast(`Erro ao salvar: ${e.message || 'verifique o console.'}`);
             }
         }
 
@@ -429,7 +840,8 @@
                     pessoasPorLote: 30,
                     kitDescricao: 'Descreva as garrafas do lote',
                     ingredients: 'Descreva os ingredientes aqui.',
-                    image: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80'
+                    image: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80',
+                    detailImage: ''
                 });
                 renderDrinks();
             });
@@ -480,8 +892,8 @@
                             heroImage: imported.heroImage || DEFAULT_DATA.heroImage,
                             carousel: Array.isArray(imported.carousel) ? imported.carousel : DEFAULT_DATA.carousel,
                             drinks: Array.isArray(imported.drinks) ? imported.drinks : DEFAULT_DATA.drinks,
-                            promo: { ...DEFAULT_DATA.promo, ...(imported.promo || {}) },
-                            estrutura: Array.isArray(imported.estrutura) && imported.estrutura.length ? imported.estrutura : DEFAULT_DATA.estrutura
+                            estrutura: Array.isArray(imported.estrutura) && imported.estrutura.length ? imported.estrutura : DEFAULT_DATA.estrutura,
+                            promo: { ...DEFAULT_DATA.promo, ...(imported.promo || {}) }
                         };
                         renderPrecos();
                         renderCarousel();
