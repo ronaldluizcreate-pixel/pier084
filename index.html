@@ -147,6 +147,50 @@
             transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
         }
 
+        /* Animação "Saindo do Escuro" do Modal de Drink (PNG + Linha + Card) */
+        @keyframes slideRevealFromDark {
+            0% {
+                opacity: 0.15;
+                transform: translateX(48px) scale(0.96);
+                filter: brightness(0) contrast(1.1);
+            }
+            45% {
+                opacity: 0.9;
+                filter: brightness(0.25) contrast(1.05);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+                filter: brightness(1) contrast(1);
+            }
+        }
+
+        @keyframes drawConnectorLine {
+            0% {
+                stroke-dashoffset: 160;
+                opacity: 0;
+            }
+            100% {
+                stroke-dashoffset: 0;
+                opacity: 1;
+            }
+        }
+
+        .drink-reveal-anim {
+            animation: slideRevealFromDark 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, filter, opacity;
+        }
+
+        .drink-reveal-delay {
+            animation-delay: 0.08s;
+        }
+
+        .connector-line-path {
+            stroke-dasharray: 160;
+            stroke-dashoffset: 160;
+            animation: drawConnectorLine 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+        }
+
         /* Folhagem decorativa sutil */
         .floating-slow {
             animation: floatSlow 8s ease-in-out infinite;
@@ -636,9 +680,9 @@
                 <!-- PASSO 2: Horário de Início -->
                 <div class="wizard-step" data-step="2">
                     <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Pergunta 2</span>
-                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Que horas inicia o evento?</h3>
+                    <h3 class="mt-1.5 font-display font-extrabold text-xl sm:text-2xl text-sage">Que horas inicia o evento?</h3>
                     <p class="mt-1.5 text-sm text-ink/70 mb-6">Nossa equipe chega antes para montar toda a estrutura com calma.</p>
-                    <input type="time" id="w-hora" value="17:00" class="w-full sm:w-64 px-5 py-4 rounded-2xl bg-white border-2 border-sage/15 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-base font-medium text-sage transition-all">
+                    <input type="time" id="w-hora" value="17:00" class="block w-full max-w-full sm:max-w-[260px] min-w-0 box-border appearance-none px-4 sm:px-5 py-3.5 sm:py-4 rounded-2xl bg-white border-2 border-sage/15 focus:border-sunset focus:ring-2 focus:ring-sunset/20 outline-none text-base font-medium text-sage transition-all">
                 </div>
 
                 <!-- PASSO 3: Duração do Serviço -->
@@ -757,80 +801,120 @@
                     </div>
                 </div>
 
-                <!-- PASSO 8: Resumo Final e Orçamento Calculado -->
+                <!-- PASSO 8: Resumo & Envio pelo WhatsApp -->
                 <div class="wizard-step" data-step="8">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
-                        <div>
-                            <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Revisão Final</span>
-                            <h3 class="mt-1 font-display font-extrabold text-2xl text-sage">Confirme os dados do seu orçamento</h3>
-                        </div>
-                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-sage/10 text-sage text-xs font-display font-bold">Estimativa Instantânea</span>
-                    </div>
+                    <span class="text-xs font-display font-bold uppercase tracking-widest text-sunset">Resumo Final</span>
+                    <h3 class="mt-1.5 font-display font-extrabold text-2xl text-sage">Seu orçamento estimado</h3>
+                    <p class="mt-1.5 text-sm text-ink/70 mb-5">Confira os detalhes do seu evento e envie diretamente para o nosso WhatsApp para confirmar a data.</p>
 
-                    <div id="wizard-summary-details" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-sm">
+                    <div id="wizard-summary-details" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 text-sm">
                         <!-- Preenchido via JS -->
                     </div>
 
-                    <!-- Detalhamento de Custos -->
-                    <div class="bg-white rounded-2xl border border-sage/15 p-5 sm:p-6 mb-6">
-                        <h4 class="font-display font-bold text-sage text-sm uppercase tracking-wider mb-4">Detalhamento Estimado</h4>
-                        <div id="wizard-price-breakdown" class="space-y-2.5 text-sm text-ink/80">
+                    <div class="p-5 rounded-2xl bg-white border border-sage/15 mb-5">
+                        <span class="block text-xs font-display font-bold uppercase tracking-wider text-sage mb-3">Detalhamento dos valores</span>
+                        <div id="wizard-price-breakdown" class="space-y-2 text-sm text-ink/85">
                             <!-- Preenchido via JS -->
                         </div>
                         <div class="mt-4 pt-4 border-t border-sage/15 flex items-center justify-between">
-                            <span class="font-display font-bold text-sage text-base">Valor Total Estimado</span>
-                            <span id="wizard-total-price" class="font-display font-extrabold text-2xl sm:text-3xl text-sunset">R$ 0,00</span>
+                            <span class="font-display font-bold text-sage text-base">Estimativa Total</span>
+                            <strong id="wizard-total-price" class="font-display font-extrabold text-2xl text-terracotta-deep">R$ 0,00</strong>
                         </div>
-                        <p class="mt-2 text-[11px] text-ink/55">* Valor estimado sujeito a confirmação final de data, local e disponibilidade no WhatsApp.</p>
                     </div>
 
-                    <!-- Botão WhatsApp -->
-                    <button type="button" id="btn-whatsapp-confirm" class="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-sunset text-cream font-display font-bold text-base shadow-lg shadow-sunset/30 hover:bg-terracotta-deep transition-all duration-300 hover:-translate-y-0.5">
-                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
-                        </svg>
-                        <span>Confirmar e Fechar no WhatsApp</span>
+                    <button type="button" id="btn-whatsapp-confirm" class="w-full inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-[#25D366] hover:bg-[#1fb858] text-white font-display font-bold text-base shadow-lg transition-all">
+                        Enviar Orçamento pelo WhatsApp
                     </button>
                 </div>
             </div>
 
-            <!-- Rodapé Fixo do Modal: Voltar / Avançar -->
-            <div class="px-6 sm:px-8 py-4 bg-cream-dark border-t border-sage/10 flex items-center justify-between gap-4 flex-shrink-0">
-                <button type="button" id="wizard-prev" class="px-6 py-3 rounded-full border border-sage/25 bg-white text-sage font-display font-semibold text-sm hover:bg-sage hover:text-cream transition-all disabled:opacity-40 disabled:pointer-events-none">
+            <!-- Rodapé de Navegação do Wizard -->
+            <div class="bg-cream-dark px-6 sm:px-8 py-4 border-t border-sage/10 flex items-center justify-between gap-4 flex-shrink-0">
+                <button type="button" id="wizard-prev" class="px-5 py-2.5 rounded-full bg-white border border-sage/20 text-sage font-display font-semibold text-sm hover:bg-sage hover:text-cream transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                     ← Voltar
                 </button>
-                <button type="button" id="wizard-next" class="px-8 py-3 rounded-full bg-sage text-cream font-display font-semibold text-sm hover:bg-sunset transition-all shadow-md">
+                <button type="button" id="wizard-next" class="px-6 py-2.5 rounded-full bg-sunset text-cream font-display font-bold text-sm hover:bg-terracotta-deep transition-colors shadow-md shadow-sunset/20">
                     Avançar →
                 </button>
             </div>
         </div>
     </div>
-    <!-- ==================== MODAL DE DETALHE DO DRINK ==================== -->
-    <div id="drink-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-6">
-        <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-sage-dark/55 backdrop-blur-sm opacity-0"></div>
-        <div id="modal-content" class="modal-content relative z-10 w-[92%] max-w-sm sm:max-w-lg max-h-[82vh] sm:max-h-[90vh] bg-cream rounded-3xl overflow-hidden shadow-2xl border border-sage/15 opacity-0 scale-95 flex flex-col">
-            <button id="modal-close" class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/90 text-sage flex items-center justify-center shadow-md hover:bg-terracotta hover:text-white transition-colors" aria-label="Fechar detalhes">
-                <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+
+    <!-- ==================== MODAL DE DETALHE DO DRINK (PNG + LINHA + CARD) ==================== -->
+    <div id="drink-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-6">
+        <div id="modal-backdrop" class="modal-backdrop fixed inset-0 bg-[#0d1412]/88 backdrop-blur-md opacity-0"></div>
+
+        <!-- Botão Fechar -->
+        <button id="modal-close" class="fixed top-4 right-4 sm:top-6 sm:right-6 z-30 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/15 border border-white/25 text-cream flex items-center justify-center shadow-lg hover:bg-sunset hover:border-sunset transition-all" aria-label="Fechar detalhes">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+        </button>
+
+        <!-- Seta Anterior (Esquerda) -->
+        <button id="modal-prev-drink" type="button" class="fixed left-2 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 border border-white/25 text-cream flex items-center justify-center shadow-xl hover:bg-sunset hover:border-sunset hover:scale-105 transition-all" aria-label="Drink anterior">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+
+        <!-- Seta Próximo (Direita) -->
+        <button id="modal-next-drink" type="button" class="fixed right-2 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/15 border border-white/25 text-cream flex items-center justify-center shadow-xl hover:bg-sunset hover:border-sunset hover:scale-105 transition-all" aria-label="Próximo drink">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+
+        <!-- Conteúdo Flutuante: PNG + Linha Conectora + Card de Informações -->
+        <div id="modal-content" class="relative z-20 w-full max-w-4xl mx-auto flex flex-col md:flex-row items-center justify-center gap-2 md:gap-0 px-8 sm:px-14 opacity-0 transition-opacity duration-300">
+            <!-- Imagem PNG Flutuante do Drink -->
+            <div id="modal-drink-visual" class="relative flex-shrink-0 w-52 h-52 sm:w-64 sm:h-64 md:w-80 md:h-80 flex items-center justify-center">
+                <!-- Halo sutil atrás do PNG -->
+                <div class="absolute inset-8 rounded-full bg-sunset/20 blur-3xl pointer-events-none"></div>
+                <img id="modal-img" src="" alt="" class="relative z-10 max-w-full max-h-full object-contain drop-shadow-[0_24px_38px_rgba(0,0,0,0.65)] select-none">
+            </div>
+
+            <!-- Linha Fina Conectora (Desktop) -->
+            <div class="hidden md:flex items-center justify-center w-24 h-16 flex-shrink-0 -mx-2 pointer-events-none">
+                <svg id="modal-connector-svg" class="w-full h-full overflow-visible" viewBox="0 0 100 60" fill="none">
+                    <path class="connector-line-path" d="M 2 42 L 32 42 L 58 22 L 98 22" stroke="#F1A361" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="2" cy="42" r="3.5" fill="#E67E45"/>
+                    <circle cx="98" cy="22" r="3.5" fill="#F1A361"/>
                 </svg>
-            </button>
-            <div class="overflow-y-auto">
-                <div class="aspect-[16/9] sm:aspect-[16/10] w-full bg-cream-dark overflow-hidden">
-                    <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+            </div>
+
+            <!-- Linha Fina Conectora (Mobile - vertical) -->
+            <div class="flex md:hidden items-center justify-center h-8 w-8 pointer-events-none">
+                <svg class="w-full h-full overflow-visible" viewBox="0 0 20 36" fill="none">
+                    <path class="connector-line-path" d="M 10 2 L 10 34" stroke="#F1A361" stroke-width="1.5" stroke-linecap="round"/>
+                    <circle cx="10" cy="2" r="3" fill="#E67E45"/>
+                    <circle cx="10" cy="34" r="3" fill="#F1A361"/>
+                </svg>
+            </div>
+
+            <!-- Quadrado de Informações do Drink -->
+            <div id="modal-info-card" class="w-full max-w-sm md:w-[360px] bg-cream/95 backdrop-blur-xl rounded-3xl p-5 sm:p-7 shadow-2xl border border-sunset/30 text-ink">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span id="modal-category" class="text-[10px] sm:text-[11px] font-display font-bold uppercase tracking-[0.2em] text-terracotta"></span>
+                    <span id="modal-counter" class="text-[11px] font-display font-bold text-sage/60">1 / 9</span>
                 </div>
-                <div class="p-5 sm:p-7">
-                    <span id="modal-category" class="text-[10px] sm:text-[11px] font-display font-bold uppercase tracking-widest text-terracotta"></span>
-                    <h3 id="modal-title" class="mt-1 font-display font-extrabold text-xl sm:text-2xl text-sage"></h3>
-                    <p id="modal-ingredients" class="mt-2 sm:mt-3 text-ink/80 text-sm sm:text-base leading-relaxed"></p>
-                    <p id="modal-description" class="mt-2 sm:mt-3 text-xs sm:text-sm text-ink/65 leading-relaxed">
-                        Preparado ao vivo com gelo cristalino, frutas frescas selecionadas e equilíbrio ideal de sabores para refrescar os seus convidados.
-                    </p>
-                    <div class="mt-5 sm:mt-6 pt-4 sm:pt-5 border-t border-sage/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <span class="text-xs text-ink/60">Preparado ao vivo no seu evento</span>
-                        <button type="button" id="modal-cta" class="w-full sm:w-auto px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-sunset text-cream font-display font-bold text-sm hover:bg-terracotta-deep transition-colors shadow-md">
-                            Quero este drink
-                        </button>
-                    </div>
+                <h3 id="modal-title" class="font-display font-extrabold text-2xl sm:text-3xl text-sage leading-tight"></h3>
+                
+                <div class="mt-3 pt-3 border-t border-sage/10">
+                    <span class="block text-[10px] font-display font-bold uppercase tracking-wider text-sage/65 mb-1">Ingredientes</span>
+                    <p id="modal-ingredients" class="text-ink/85 text-sm leading-relaxed"></p>
+                </div>
+
+                <div id="modal-kit-wrap" class="mt-3 pt-3 border-t border-sage/10">
+                    <span class="block text-[10px] font-display font-bold uppercase tracking-wider text-sage/65 mb-1">Composição &amp; Rendimento</span>
+                    <p id="modal-kit-desc" class="text-ink/75 text-xs leading-relaxed"></p>
+                    <p id="modal-rendimento" class="mt-1.5 text-[11px] font-display font-semibold text-sunset"></p>
+                </div>
+
+                <div class="mt-5 pt-4 border-t border-sage/10 flex flex-col gap-2.5">
+                    <button type="button" id="modal-cta" class="w-full px-5 py-3 rounded-full bg-sunset text-cream font-display font-bold text-sm hover:bg-terracotta-deep transition-colors shadow-lg shadow-sunset/25">
+                        Quero este drink no evento
+                    </button>
                 </div>
             </div>
         </div>
@@ -1197,11 +1281,43 @@
 
         function openDrinkModal(drink) {
             currentModalDrinkId = drink.id;
-            document.getElementById('modal-img').src = drink.image;
-            document.getElementById('modal-img').alt = drink.name;
-            document.getElementById('modal-category').textContent = drink.categoryLabel;
-            document.getElementById('modal-title').textContent = drink.name;
-            document.getElementById('modal-ingredients').textContent = drink.ingredients;
+            const idx = drinksData.findIndex(d => d.id === drink.id);
+
+            const imgEl = document.getElementById('modal-img');
+            imgEl.src = drink.image;
+            imgEl.alt = drink.name;
+            document.getElementById('modal-category').textContent = drink.categoryLabel || '';
+            document.getElementById('modal-counter').textContent = `${idx >= 0 ? idx + 1 : 1} / ${drinksData.length}`;
+            document.getElementById('modal-title').textContent = drink.name || '';
+            document.getElementById('modal-ingredients').textContent = drink.ingredients || '';
+
+            const kitWrap = document.getElementById('modal-kit-wrap');
+            const kitDesc = document.getElementById('modal-kit-desc');
+            const rendEl = document.getElementById('modal-rendimento');
+            if (drink.kitDescricao || drink.pessoasPorLote) {
+                kitWrap.classList.remove('hidden');
+                kitDesc.textContent = drink.kitDescricao || 'Preparado ao vivo com gelo cristalino e frutas frescas selecionadas.';
+                rendEl.textContent = drink.pessoasPorLote ? `Rendimento padrão: ~${drink.pessoasPorLote} pessoas por lote` : '';
+            } else {
+                kitWrap.classList.add('hidden');
+            }
+
+            // Reinicia a animação "saindo do escuro" da direita para a esquerda
+            const visualEl = document.getElementById('modal-drink-visual');
+            const cardEl = document.getElementById('modal-info-card');
+            const connectorPaths = document.querySelectorAll('#drink-modal .connector-line-path');
+
+            visualEl.classList.remove('drink-reveal-anim');
+            cardEl.classList.remove('drink-reveal-anim', 'drink-reveal-delay');
+            void visualEl.offsetWidth; // força reflow
+            visualEl.classList.add('drink-reveal-anim');
+            cardEl.classList.add('drink-reveal-anim', 'drink-reveal-delay');
+
+            connectorPaths.forEach(path => {
+                path.classList.remove('connector-line-path');
+                void path.offsetWidth;
+                path.classList.add('connector-line-path');
+            });
 
             const modal = document.getElementById('drink-modal');
             const backdrop = document.getElementById('modal-backdrop');
@@ -1210,8 +1326,15 @@
             modal.classList.add('flex');
             requestAnimationFrame(() => {
                 backdrop.classList.remove('opacity-0');
-                content.classList.remove('opacity-0', 'scale-95');
+                content.classList.remove('opacity-0');
             });
+        }
+
+        function navigateDrinkModal(direction) {
+            if (!drinksData.length) return;
+            const currentIdx = drinksData.findIndex(d => d.id === currentModalDrinkId);
+            const nextIdx = (currentIdx + direction + drinksData.length) % drinksData.length;
+            openDrinkModal(drinksData[nextIdx]);
         }
 
         function closeDrinkModal() {
@@ -1219,7 +1342,7 @@
             const backdrop = document.getElementById('modal-backdrop');
             const content = document.getElementById('modal-content');
             backdrop.classList.add('opacity-0');
-            content.classList.add('opacity-0', 'scale-95');
+            content.classList.add('opacity-0');
             setTimeout(() => {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
@@ -1487,6 +1610,21 @@
             // Modal de detalhes do drink
             document.getElementById('modal-close').addEventListener('click', closeDrinkModal);
             document.getElementById('modal-backdrop').addEventListener('click', closeDrinkModal);
+            document.getElementById('modal-prev-drink').addEventListener('click', (e) => {
+                e.stopPropagation();
+                navigateDrinkModal(-1);
+            });
+            document.getElementById('modal-next-drink').addEventListener('click', (e) => {
+                e.stopPropagation();
+                navigateDrinkModal(1);
+            });
+            document.addEventListener('keydown', (e) => {
+                const modal = document.getElementById('drink-modal');
+                if (modal.classList.contains('hidden')) return;
+                if (e.key === 'ArrowRight') navigateDrinkModal(1);
+                else if (e.key === 'ArrowLeft') navigateDrinkModal(-1);
+                else if (e.key === 'Escape') closeDrinkModal();
+            });
             document.getElementById('modal-cta').addEventListener('click', () => {
                 if (currentModalDrinkId != null) {
                     selectedDrinkIds.add(currentModalDrinkId);
